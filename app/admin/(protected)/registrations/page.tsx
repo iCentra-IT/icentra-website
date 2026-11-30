@@ -2,13 +2,16 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { ListSkeleton, EmptyState, ErrorState } from "@/components/admin/list-states";
 import { Avatar } from "@/components/admin/avatar";
 import { Pagination, usePagination } from "@/components/admin/pagination";
-import { MailIcon, SearchIcon } from "@/components/admin/icons";
-import { useStaffQuery } from "@/lib/admin/queries";
+import { MailIcon, SearchIcon, DownloadIcon } from "@/components/admin/icons";
+import { useStaffMutation, useStaffQuery } from "@/lib/admin/queries";
+import { downloadBlob } from "@/lib/api/client";
 import {
   staffListAllEventRegistrations,
+  staffExportEventRegistrations,
   EVENT_REGISTRATION_STATUS_LABELS,
   type EventRegistrationStatus,
 } from "@/lib/api/events";
@@ -34,6 +37,8 @@ export default function AllRegistrationsPage() {
   const [status, setStatus] = useState<EventRegistrationStatus | "">("");
   const [eventSlug, setEventSlug] = useState("");
   const [search, setSearch] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
 
   const query = useStaffQuery(["event-registrations", "all"], staffListAllEventRegistrations);
   const all = useMemo(() => query.data ?? [], [query.data]);
@@ -50,15 +55,35 @@ export default function AllRegistrationsPage() {
       (reg) =>
         (!status || reg.status === status) &&
         (!eventSlug || reg.eventSlug === eventSlug) &&
+        (!dateFrom || reg.registered_at >= dateFrom) &&
+        (!dateTo || reg.registered_at <= `${dateTo}T23:59:59`) &&
         (!q || reg.full_name.toLowerCase().includes(q) || reg.email.toLowerCase().includes(q))
     );
-  }, [all, status, eventSlug, search]);
+  }, [all, status, eventSlug, dateFrom, dateTo, search]);
 
   const { page, setPage, totalPages, pageItems, rangeStart, rangeEnd, total } = usePagination(
     filtered,
     PAGE_SIZE,
-    `${status}:${eventSlug}:${search}`
+    `${status}:${eventSlug}:${search}:${dateFrom}:${dateTo}`
   );
+
+  // The backend only exports one event at a time, so exporting needs a specific event selected.
+  const exportMutation = useStaffMutation<void, { blob: Blob; filename: string | null }>((token) =>
+    staffExportEventRegistrations(token, eventSlug, {
+      status: status || undefined,
+      date_from: dateFrom || undefined,
+      date_to: dateTo || undefined,
+    })
+  );
+
+  async function handleExport() {
+    try {
+      const { blob, filename } = await exportMutation.mutateAsync();
+      downloadBlob(blob, filename ?? `registrations-${eventSlug}.csv`);
+    } catch {
+      toast.error("Couldn't export registrations. Please try again.");
+    }
+  }
 
   return (
     <div className="max-w-5xl mx-auto flex flex-col gap-6">
@@ -108,7 +133,39 @@ export default function AllRegistrationsPage() {
             </option>
           ))}
         </select>
+        <div className="flex items-center gap-1.5">
+          <input
+            type="date"
+            value={dateFrom}
+            onChange={(e) => setDateFrom(e.target.value)}
+            aria-label="From date"
+            max={dateTo || undefined}
+            className="px-3 py-2 rounded-full border border-[#DCE0E8] text-[#374151] text-sm bg-white focus:outline-none focus:border-[#0066FF] transition-colors"
+          />
+          <span className="text-[#9CA3AF] text-xs">–</span>
+          <input
+            type="date"
+            value={dateTo}
+            onChange={(e) => setDateTo(e.target.value)}
+            aria-label="To date"
+            min={dateFrom || undefined}
+            className="px-3 py-2 rounded-full border border-[#DCE0E8] text-[#374151] text-sm bg-white focus:outline-none focus:border-[#0066FF] transition-colors"
+          />
+        </div>
+        <button
+          onClick={handleExport}
+          disabled={!eventSlug || exportMutation.isPending}
+          title={!eventSlug ? "Select an event above to export its registrations" : undefined}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#DCE0E8] text-[#374151] text-sm font-semibold hover:border-[#0066FF] hover:text-[#0066FF] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-[#DCE0E8] disabled:hover:text-[#374151]"
+        >
+          <DownloadIcon className="w-4 h-4" />
+          {exportMutation.isPending ? "Exporting…" : "Export CSV"}
+        </button>
       </div>
+
+      {!eventSlug && (
+        <p className="text-[#9CA3AF] text-xs -mt-2">Select a specific event above to enable CSV export for it.</p>
+      )}
 
       {query.isLoading && <ListSkeleton rows={5} />}
 

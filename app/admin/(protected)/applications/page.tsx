@@ -2,13 +2,16 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { ListSkeleton, EmptyState, ErrorState } from "@/components/admin/list-states";
 import { Avatar } from "@/components/admin/avatar";
 import { Pagination, usePagination } from "@/components/admin/pagination";
-import { MailIcon, SearchIcon } from "@/components/admin/icons";
-import { useStaffQuery } from "@/lib/admin/queries";
+import { MailIcon, SearchIcon, DownloadIcon } from "@/components/admin/icons";
+import { useStaffMutation, useStaffQuery } from "@/lib/admin/queries";
+import { downloadBlob } from "@/lib/api/client";
 import {
   staffListAllJobApplications,
+  staffExportJobApplications,
   JOB_APPLICATION_STATUS_LABELS,
   REFERRAL_SOURCE_LABELS,
   type JobApplicationStatus,
@@ -38,6 +41,8 @@ export default function AllApplicationsPage() {
   const [status, setStatus] = useState<JobApplicationStatus | "">("");
   const [jobSlug, setJobSlug] = useState("");
   const [search, setSearch] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
 
   const query = useStaffQuery(["job-applications", "all"], staffListAllJobApplications);
   const all = useMemo(() => query.data ?? [], [query.data]);
@@ -54,15 +59,35 @@ export default function AllApplicationsPage() {
       (app) =>
         (!status || app.status === status) &&
         (!jobSlug || app.jobSlug === jobSlug) &&
+        (!dateFrom || app.created_at >= dateFrom) &&
+        (!dateTo || app.created_at <= `${dateTo}T23:59:59`) &&
         (!q || app.full_name.toLowerCase().includes(q) || app.email.toLowerCase().includes(q))
     );
-  }, [all, status, jobSlug, search]);
+  }, [all, status, jobSlug, dateFrom, dateTo, search]);
 
   const { page, setPage, totalPages, pageItems, rangeStart, rangeEnd, total } = usePagination(
     filtered,
     PAGE_SIZE,
-    `${status}:${jobSlug}:${search}`
+    `${status}:${jobSlug}:${search}:${dateFrom}:${dateTo}`
   );
+
+  // The backend only exports one job at a time, so exporting needs a specific job selected.
+  const exportMutation = useStaffMutation<void, { blob: Blob; filename: string | null }>((token) =>
+    staffExportJobApplications(token, jobSlug, {
+      status: status || undefined,
+      date_from: dateFrom || undefined,
+      date_to: dateTo || undefined,
+    })
+  );
+
+  async function handleExport() {
+    try {
+      const { blob, filename } = await exportMutation.mutateAsync();
+      downloadBlob(blob, filename ?? `applications-${jobSlug}.csv`);
+    } catch {
+      toast.error("Couldn't export applications. Please try again.");
+    }
+  }
 
   return (
     <div className="max-w-5xl mx-auto flex flex-col gap-6">
@@ -112,7 +137,39 @@ export default function AllApplicationsPage() {
             </option>
           ))}
         </select>
+        <div className="flex items-center gap-1.5">
+          <input
+            type="date"
+            value={dateFrom}
+            onChange={(e) => setDateFrom(e.target.value)}
+            aria-label="From date"
+            max={dateTo || undefined}
+            className="px-3 py-2 rounded-full border border-[#DCE0E8] text-[#374151] text-sm bg-white focus:outline-none focus:border-[#0066FF] transition-colors"
+          />
+          <span className="text-[#9CA3AF] text-xs">–</span>
+          <input
+            type="date"
+            value={dateTo}
+            onChange={(e) => setDateTo(e.target.value)}
+            aria-label="To date"
+            min={dateFrom || undefined}
+            className="px-3 py-2 rounded-full border border-[#DCE0E8] text-[#374151] text-sm bg-white focus:outline-none focus:border-[#0066FF] transition-colors"
+          />
+        </div>
+        <button
+          onClick={handleExport}
+          disabled={!jobSlug || exportMutation.isPending}
+          title={!jobSlug ? "Select a job above to export its applications" : undefined}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#DCE0E8] text-[#374151] text-sm font-semibold hover:border-[#0066FF] hover:text-[#0066FF] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-[#DCE0E8] disabled:hover:text-[#374151]"
+        >
+          <DownloadIcon className="w-4 h-4" />
+          {exportMutation.isPending ? "Exporting…" : "Export CSV"}
+        </button>
       </div>
+
+      {!jobSlug && (
+        <p className="text-[#9CA3AF] text-xs -mt-2">Select a specific job above to enable CSV export for it.</p>
+      )}
 
       {query.isLoading && <ListSkeleton rows={5} />}
 
