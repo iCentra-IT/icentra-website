@@ -1,13 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { toast } from "sonner";
 import { ListSkeleton, EmptyState, ErrorState } from "@/components/admin/list-states";
 import { Avatar } from "@/components/admin/avatar";
 import { Pagination, usePagination } from "@/components/admin/pagination";
-import { MailIcon, SearchIcon } from "@/components/admin/icons";
-import { useStaffQuery } from "@/lib/admin/queries";
+import { MailIcon, SearchIcon, DownloadIcon } from "@/components/admin/icons";
+import { useStaffMutation, useStaffQuery } from "@/lib/admin/queries";
+import { downloadBlob } from "@/lib/api/client";
 import {
   staffListEventRegistrations,
+  staffExportEventRegistrations,
   EVENT_REGISTRATION_STATUS_LABELS,
   type EventRegistrationStatus,
 } from "@/lib/api/events";
@@ -33,11 +36,35 @@ function formatDate(iso: string | null): string {
 export default function EventRegistrationsPanel({ slug }: { slug: string }) {
   const [status, setStatus] = useState<EventRegistrationStatus | "">("");
   const [search, setSearch] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
 
   const query = useStaffQuery(
-    ["event-registrations", slug, status],
-    (token) => staffListEventRegistrations(token, slug, status ? { status } : undefined)
+    ["event-registrations", slug, status, dateFrom, dateTo],
+    (token) =>
+      staffListEventRegistrations(token, slug, {
+        status: status || undefined,
+        date_from: dateFrom || undefined,
+        date_to: dateTo || undefined,
+      })
   );
+
+  const exportMutation = useStaffMutation<void, { blob: Blob; filename: string | null }>((token) =>
+    staffExportEventRegistrations(token, slug, {
+      status: status || undefined,
+      date_from: dateFrom || undefined,
+      date_to: dateTo || undefined,
+    })
+  );
+
+  async function handleExport() {
+    try {
+      const { blob, filename } = await exportMutation.mutateAsync();
+      downloadBlob(blob, filename ?? `registrations-${slug}.csv`);
+    } catch {
+      toast.error("Couldn't export registrations. Please try again.");
+    }
+  }
 
   const registrations = query.data;
 
@@ -53,7 +80,7 @@ export default function EventRegistrationsPanel({ slug }: { slug: string }) {
   const { page, setPage, totalPages, pageItems, rangeStart, rangeEnd, total } = usePagination(
     filtered,
     PAGE_SIZE,
-    `${status}:${search}`
+    `${status}:${search}:${dateFrom}:${dateTo}`
   );
 
   return (
@@ -84,6 +111,33 @@ export default function EventRegistrationsPanel({ slug }: { slug: string }) {
               </option>
             ))}
           </select>
+          <div className="flex items-center gap-1.5">
+            <input
+              type="date"
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
+              aria-label="From date"
+              max={dateTo || undefined}
+              className="px-3 py-2 rounded-full border border-[#DCE0E8] text-[#374151] text-sm bg-white focus:outline-none focus:border-[#0066FF] transition-colors"
+            />
+            <span className="text-[#9CA3AF] text-xs">–</span>
+            <input
+              type="date"
+              value={dateTo}
+              onChange={(e) => setDateTo(e.target.value)}
+              aria-label="To date"
+              min={dateFrom || undefined}
+              className="px-3 py-2 rounded-full border border-[#DCE0E8] text-[#374151] text-sm bg-white focus:outline-none focus:border-[#0066FF] transition-colors"
+            />
+          </div>
+          <button
+            onClick={handleExport}
+            disabled={exportMutation.isPending || !registrations || registrations.length === 0}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#DCE0E8] text-[#374151] text-sm font-semibold hover:border-[#0066FF] hover:text-[#0066FF] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-[#DCE0E8] disabled:hover:text-[#374151]"
+          >
+            <DownloadIcon className="w-4 h-4" />
+            {exportMutation.isPending ? "Exporting…" : "Export CSV"}
+          </button>
         </div>
       </div>
 
@@ -96,7 +150,7 @@ export default function EventRegistrationsPanel({ slug }: { slug: string }) {
       )}
 
       {registrations && registrations.length > 0 && filtered.length === 0 && (
-        <EmptyState icon={<SearchIcon />} title="No matches" description="No registrations match your search." />
+        <EmptyState icon={<SearchIcon />} title="No matches" description="No registrations match these filters." />
       )}
 
       {pageItems.length > 0 && (

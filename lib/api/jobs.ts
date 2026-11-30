@@ -1,4 +1,4 @@
-import { apiGet, apiPostForm, apiRequest, ApiError } from "./client";
+import { apiGet, apiGetBlob, apiPostForm, apiRequest, ApiError } from "./client";
 
 export type EmploymentType = "full_time" | "part_time" | "contract" | "internship" | "temporary";
 
@@ -245,14 +245,31 @@ interface JobApplicationPage {
   results: JobApplication[];
 }
 
+/** Shared by the list and CSV export endpoints — both filter the same three ways. */
+export interface JobApplicationFilters {
+  status?: JobApplicationStatus;
+  /** ISO 8601 date or datetime; filters on `created_at`. */
+  date_from?: string;
+  /** ISO 8601 date or datetime; filters on `created_at`. */
+  date_to?: string;
+}
+
+function jobApplicationFilterParams(params?: JobApplicationFilters): URLSearchParams {
+  const search = new URLSearchParams();
+  if (params?.status) search.set("status", params.status);
+  if (params?.date_from) search.set("date_from", params.date_from);
+  if (params?.date_to) search.set("date_to", params.date_to);
+  return search;
+}
+
 /** GET /api/v1/staff/jobs/{slug}/applications/ — every applicant, newest first. */
 export async function staffListJobApplications(
   accessToken: string,
   slug: string,
-  params?: { status?: JobApplicationStatus }
+  params?: JobApplicationFilters
 ): Promise<JobApplication[]> {
-  const search = new URLSearchParams({ page_size: "100" });
-  if (params?.status) search.set("status", params.status);
+  const search = jobApplicationFilterParams(params);
+  search.set("page_size", "100");
 
   const items: JobApplication[] = [];
   let path: string | null = `/api/v1/staff/jobs/${encodeURIComponent(slug)}/applications/?${search.toString()}`;
@@ -295,4 +312,18 @@ export async function staffCountJobApplications(accessToken: string, slug: strin
     cache: "no-store",
   });
   return page.count;
+}
+
+/** GET /api/v1/staff/jobs/{slug}/applications/export/ — same filters as the list endpoint, as a CSV download. */
+export async function staffExportJobApplications(
+  accessToken: string,
+  slug: string,
+  params?: JobApplicationFilters
+): Promise<{ blob: Blob; filename: string | null }> {
+  const search = jobApplicationFilterParams(params);
+  const query = search.toString();
+  return apiGetBlob(
+    `/api/v1/staff/jobs/${encodeURIComponent(slug)}/applications/export/${query ? `?${query}` : ""}`,
+    { headers: authHeaders(accessToken), cache: "no-store" }
+  );
 }

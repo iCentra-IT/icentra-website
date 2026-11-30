@@ -96,3 +96,57 @@ export function apiPostForm<T>(path: string, formData: FormData, init?: RequestI
   // No Content-Type here — the browser sets the multipart boundary itself.
   return apiRequest<T>(path, { ...init, method: "POST", body: formData });
 }
+
+/** Filename from a `Content-Disposition: attachment; filename="..."` header, if present. */
+function filenameFromDisposition(disposition?: string): string | null {
+  if (!disposition) return null;
+  const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+/**
+ * GET a binary/file response (e.g. a CSV export) as a Blob, instead of the
+ * JSON `apiGet` expects. Needed because these endpoints require the staff
+ * Bearer token in a header, so a plain `<a href>` download won't work.
+ */
+export async function apiGetBlob(
+  path: string,
+  init?: RequestInit
+): Promise<{ blob: Blob; filename: string | null }> {
+  try {
+    const res = await http.request<Blob>({
+      url: path,
+      method: "GET",
+      headers: init?.headers as Record<string, string> | undefined,
+      responseType: "blob",
+    });
+    return { blob: res.data, filename: filenameFromDisposition(res.headers["content-disposition"]) };
+  } catch (err) {
+    if (axios.isAxiosError(err)) {
+      // Error responses are still JSON even though we asked for a blob — read it back out to get a real message.
+      let body: ApiErrorBody | null = null;
+      const data = err.response?.data;
+      if (data instanceof Blob) {
+        try {
+          body = extractErrorBody(JSON.parse(await data.text()));
+        } catch {
+          body = null;
+        }
+      }
+      throw new ApiError(err.response?.status ?? 0, body);
+    }
+    throw err;
+  }
+}
+
+/** Triggers a browser "Save As" for an in-memory Blob — no server round trip needed beyond fetching it. */
+export function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}

@@ -1,4 +1,4 @@
-import { apiGet, apiPostJson, apiRequest, ApiError } from "./client";
+import { apiGet, apiGetBlob, apiPostJson, apiRequest, ApiError } from "./client";
 import type { PillarItem } from "./pillars";
 
 export type EventType = "webinar" | "summit" | "conference" | "workshop" | "training" | "roundtable";
@@ -350,14 +350,31 @@ interface EventRegistrationPage {
   results: EventRegistration[];
 }
 
+/** Shared by the list and CSV export endpoints — both filter the same three ways. */
+export interface EventRegistrationFilters {
+  status?: EventRegistrationStatus;
+  /** ISO 8601 date or datetime; filters on `registered_at`. */
+  date_from?: string;
+  /** ISO 8601 date or datetime; filters on `registered_at`. */
+  date_to?: string;
+}
+
+function eventRegistrationFilterParams(params?: EventRegistrationFilters): URLSearchParams {
+  const search = new URLSearchParams();
+  if (params?.status) search.set("status", params.status);
+  if (params?.date_from) search.set("date_from", params.date_from);
+  if (params?.date_to) search.set("date_to", params.date_to);
+  return search;
+}
+
 /** GET /api/v1/staff/events/{slug}/registrations/ — every registration, newest first. */
 export async function staffListEventRegistrations(
   accessToken: string,
   slug: string,
-  params?: { status?: EventRegistrationStatus }
+  params?: EventRegistrationFilters
 ): Promise<EventRegistration[]> {
-  const search = new URLSearchParams({ page_size: "100" });
-  if (params?.status) search.set("status", params.status);
+  const search = eventRegistrationFilterParams(params);
+  search.set("page_size", "100");
 
   const items: EventRegistration[] = [];
   let path: string | null = `/api/v1/staff/events/${encodeURIComponent(slug)}/registrations/?${search.toString()}`;
@@ -400,4 +417,18 @@ export async function staffCountEventRegistrations(accessToken: string, slug: st
     cache: "no-store",
   });
   return page.count;
+}
+
+/** GET /api/v1/staff/events/{slug}/registrations/export/ — same filters as the list endpoint, as a CSV download. */
+export async function staffExportEventRegistrations(
+  accessToken: string,
+  slug: string,
+  params?: EventRegistrationFilters
+): Promise<{ blob: Blob; filename: string | null }> {
+  const search = eventRegistrationFilterParams(params);
+  const query = search.toString();
+  return apiGetBlob(
+    `/api/v1/staff/events/${encodeURIComponent(slug)}/registrations/export/${query ? `?${query}` : ""}`,
+    { headers: authHeaders(accessToken), cache: "no-store" }
+  );
 }
