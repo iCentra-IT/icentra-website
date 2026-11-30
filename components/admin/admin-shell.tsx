@@ -132,9 +132,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   return (
     <QueryProvider>
       <ConfirmProvider>
-        <div className="min-h-screen flex">
-          {/* Sidebar — desktop */}
-          <aside className="hidden md:flex flex-col w-64 shrink-0 bg-white border-r border-[#DCE0E8] py-6 px-4 overflow-y-auto">
+        <div className="h-screen flex overflow-hidden">
+          {/* Sidebar — desktop. Fixed to the viewport height so it never scrolls with the page; only its own nav list scrolls if it overflows. */}
+          <aside className="hidden md:flex flex-col w-64 shrink-0 h-full bg-white border-r border-[#DCE0E8] py-6 px-4 overflow-y-auto">
             <Link href="/admin" className="flex items-center gap-2 px-2 mb-8">
               <Image src="/logo.svg" alt="iCentra" width={110} height={32} />
             </Link>
@@ -179,9 +179,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           </AnimatePresence>
 
           {/* Main column */}
-          <div className="flex-1 min-w-0 flex flex-col">
+          <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden">
             {/* Top bar — always reachable, never requires logging out to leave */}
-            <header className="flex items-center justify-between gap-4 px-4 sm:px-6 py-4 bg-white border-b border-[#DCE0E8]">
+            <header className="shrink-0 flex items-center justify-between gap-4 px-4 sm:px-6 py-4 bg-white border-b border-[#DCE0E8]">
               <div className="flex items-center gap-3 min-w-0">
                 <button
                   onClick={() => setMobileNavOpen(true)}
@@ -212,7 +212,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
               </div>
             </header>
 
-            <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+            <main className="flex-1 overflow-y-auto bg-[#F7F9FC] p-4 sm:p-6 lg:p-8">{children}</main>
           </div>
         </div>
         <Toaster position="top-right" richColors closeButton />
