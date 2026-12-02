@@ -28,6 +28,7 @@ export default function AnnouncementStrip() {
             eventSlug={nextEvent.slug}
             eventTitle={nextEvent.title}
             eventImage={nextEvent.cover_image}
+            locationType={nextEvent.location_type}
             triggerLabel="Register now →"
             triggerClassName={REGISTER_CLASS}
           />

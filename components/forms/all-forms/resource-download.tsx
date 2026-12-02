@@ -1,39 +1,65 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { FormCard, FormField, FormModal, FormSelect, FormSubmit, IcentraCheckbox } from "../form-component";
+import TurnstileWidget, { type TurnstileWidgetHandle } from "../turnstile-widget";
+import { useCaptureResourceDownloadLead } from "@/lib/queries/resources";
 import { trackEvent } from "@/lib/analytics/track";
-import { ApplicationSuccess, BROCHURE_FILE, HOW_HEARD_OPTS, INDUSTRY_OPTS, formEntriesToObject } from "./shared";
+import { ApplicationSuccess, BROCHURE_FILE, HOW_HEARD_OPTS, INDUSTRY_OPTS, errorText, formEntriesToObject } from "./shared";
 
 function ResourceDownloadContent({ onSuccess }: { onSuccess: () => void }) {
   const [agreed, setAgreed] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const turnstileRef = useRef<TurnstileWidgetHandle>(null);
+  const { mutateAsync: captureLead, isPending, error } = useCaptureResourceDownloadLead();
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  const errorMessage = error ? errorText(error) : null;
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = formEntriesToObject(e.currentTarget);
-    trackEvent("resource_download", { resource: "corporate-brochure-2025", industry: f.industry });
 
-    const link = document.createElement("a");
-    link.href = BROCHURE_FILE;
-    link.download = "iCentra-Corporate-Brochure-2025.pdf";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+    try {
+      await captureLead({
+        full_name: f.full_name,
+        email: f.email,
+        industry: f.industry,
+        company_name: f.company_name,
+        job_title: f.job_title,
+        how_heard: f.how_heard,
+        resource_slug: "brochure",
+        marketing_consent: agreed,
+        "cf-turnstile-response": turnstileToken || undefined,
+      });
 
-    onSuccess();
+      trackEvent("resource_download", { resource: "corporate-brochure-2025", industry: f.industry });
+
+      const link = document.createElement("a");
+      link.href = BROCHURE_FILE;
+      link.download = "iCentra-Corporate-Brochure-2025.pdf";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      onSuccess();
+    } catch {
+      turnstileRef.current?.reset();
+    }
   }
 
   return (
     <FormCard title="Resource Download Form">
       <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
-        <FormField  label="Full Name"              required name="fullName"  type="text"  placeholder="Your surname first" />
-        <FormField  label="Email"                  required name="email"     type="email" placeholder="Enter your active mail" />
-        <FormField  label="Company Name"                    name="company"   type="text"  placeholder="Enter company name" />
-        <FormField  label="Job Title"                       name="jobTitle"  type="text"  placeholder="Enter your job title" />
-        <FormSelect label="Industry"               required name="industry"  options={INDUSTRY_OPTS}   placeholder="Select Industry" />
-        <FormSelect label="How did you hear about us"       name="howHeard"  options={HOW_HEARD_OPTS}  placeholder="Select option" />
+        <FormField  label="Full Name"              required name="full_name"    type="text"  placeholder="Your surname first" />
+        <FormField  label="Email"                  required name="email"        type="email" placeholder="Enter your active mail" />
+        <FormField  label="Company Name"                    name="company_name" type="text"  placeholder="Enter company name" />
+        <FormField  label="Job Title"                       name="job_title"     type="text"  placeholder="Enter your job title" />
+        <FormSelect label="Industry"               required name="industry"     options={INDUSTRY_OPTS}   placeholder="Select Industry" />
+        <FormSelect label="How did you hear about us"       name="how_heard"     options={HOW_HEARD_OPTS}  placeholder="Select option" />
         <IcentraCheckbox checked={agreed} onChange={setAgreed} />
-        <FormSubmit label="Download" />
+        <TurnstileWidget ref={turnstileRef} onVerify={setTurnstileToken} />
+        {errorMessage && <p className="text-red-600 text-sm text-center">{errorMessage}</p>}
+        <FormSubmit label={isPending ? "Preparing Download…" : "Download"} />
       </form>
     </FormCard>
   );

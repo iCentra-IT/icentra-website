@@ -45,6 +45,7 @@ function UpcomingEventCard({ event }: { event: EventListItem }) {
             eventSlug={event.slug}
             eventTitle={event.title}
             eventImage={event.cover_image}
+            locationType={event.location_type}
             triggerLabel="Register now"
             triggerClassName={REGISTER_CLASS}
           />

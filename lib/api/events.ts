@@ -137,13 +137,18 @@ export async function getEvent(slug: string): Promise<EventDetail | null> {
   }
 }
 
+export type AttendanceMode = "online" | "in_person";
+
 export interface EventRegistrationInput {
   first_name: string;
   last_name?: string;
   email: string;
+  phone?: string;
   organization?: string;
   job_title?: string;
   timezone?: string;
+  attendance_mode?: AttendanceMode;
+  accessibility_requirements?: string;
   questions_for_host?: string;
   marketing_consent?: boolean;
   reminder_offsets?: number[];

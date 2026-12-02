@@ -7,21 +7,29 @@ import { useRegisterForEvent } from "@/lib/queries/events";
 import { trackEvent } from "@/lib/analytics/track";
 import { ApplicationSuccess, DEFAULT_WEBINAR_IMAGE, REMINDER_OPTS, TIMEZONE_OPTS, errorText, formEntriesToObject } from "./shared";
 
+const ATTENDANCE_MODE_OPTS = [
+  { label: "Virtual / Online", value: "online" },
+  { label: "In person", value: "in_person" },
+];
+
 function WebinarRegistrationContent({
   eventSlug,
   eventTitle,
   eventImage,
+  locationType,
   onSuccess,
 }: {
   eventSlug: string;
   eventTitle?: string;
   eventImage?: string | null;
+  locationType?: "online" | "in_person" | "hybrid";
   onSuccess: () => void;
 }) {
   const [agreed, setAgreed] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
   const turnstileRef = useRef<TurnstileWidgetHandle>(null);
   const { mutateAsync: registerForEvent, isPending, error } = useRegisterForEvent();
+  const isHybrid = locationType === "hybrid";
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -34,9 +42,12 @@ function WebinarRegistrationContent({
           first_name: f.firstName,
           last_name: f.lastName,
           email: f.email,
+          phone: f.phone,
           organization: f.organization,
           job_title: f.jobTitle,
           timezone: f.timezone,
+          attendance_mode: isHybrid ? (f.attendanceMode as "online" | "in_person" | undefined) : undefined,
+          accessibility_requirements: f.accessibilityRequirements,
           questions_for_host: f.hostQs,
           marketing_consent: agreed,
           reminder_offsets: f.reminder ? [Number(f.reminder)] : undefined,
@@ -63,12 +74,19 @@ function WebinarRegistrationContent({
           <FormField label="First Name"   required name="firstName"    type="text"  placeholder="Your first name" />
           <FormField label="Last Name"             name="lastName"     type="text"  placeholder="Your last name" />
         </FormRow>
-        <FormField   label="Email"              required name="email"    type="email" placeholder="Enter your active mail" />
+        <FormRow>
+          <FormField   label="Email"              required name="email"    type="email" placeholder="Enter your active mail" />
+          <FormField   label="Phone Number"                name="phone"    type="tel"   placeholder="Enter phone number" />
+        </FormRow>
         <FormRow>
           <FormField  label="Organisation"                name="organization" type="text" placeholder="Your organisation" />
           <FormField  label="Job Title"                   name="jobTitle"     type="text" placeholder="Your job title" />
         </FormRow>
+        {isHybrid && (
+          <FormSelect label="How will you attend?" required name="attendanceMode" options={ATTENDANCE_MODE_OPTS} placeholder="Select an option" />
+        )}
         <FormSelect  label="Time Zone"                   name="timezone" options={TIMEZONE_OPTS} placeholder="Select time zone" />
+        <FormTextarea label="Accessibility Requirements" name="accessibilityRequirements" rows={3} placeholder="Let us know if you need any accommodations" />
         <FormTextarea label="Questions For Host"         name="hostQs"   rows={4}     placeholder="Type your questions here..." />
         <FormSelect  label="Remind Me"                   name="reminder" options={REMINDER_OPTS} placeholder="Select a reminder" />
         <IcentraCheckbox checked={agreed} onChange={setAgreed} />
@@ -84,12 +102,14 @@ export function WebinarRegistrationModal({
   eventSlug,
   eventTitle,
   eventImage,
+  locationType,
   triggerLabel = "Register Now",
   triggerClassName,
 }: {
   eventSlug: string;
   eventTitle?: string;
   eventImage?: string | null;
+  locationType?: "online" | "in_person" | "hybrid";
   triggerLabel?: string;
   triggerClassName?: string;
 }) {
@@ -121,6 +141,7 @@ export function WebinarRegistrationModal({
             eventSlug={eventSlug}
             eventTitle={eventTitle}
             eventImage={eventImage}
+            locationType={locationType}
             onSuccess={() => setSubmitted(true)}
           />
         )}

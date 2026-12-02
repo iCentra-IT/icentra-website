@@ -1,73 +1,74 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { FormCard, FormField, FormFileUpload, FormModal, FormRow, FormSubmit, IcentraCheckbox } from "../form-component";
+import TurnstileWidget, { type TurnstileWidgetHandle } from "../turnstile-widget";
+import { useSubmitInternshipApplication } from "@/lib/queries/internship";
 import { trackEvent } from "@/lib/analytics/track";
-import { ApplicationSuccess, formEntriesToObject } from "./shared";
-
-// No backend endpoint exists yet for internship applications (unlike job
-// applications, which POST to /api/v1/jobs/{slug}/apply/). Rather than fake
-// a "received" success state that silently drops the resume and every
-// field, this opens a pre-filled email to a real, confirmed inbox and asks
-// the applicant to attach their documents themselves. Swap this for a real
-// API call once a backend endpoint exists — see the audit note to the team.
-const INTERNSHIP_INBOX = "info@icentra.com";
+import { ApplicationSuccess, errorText } from "./shared";
 
 function InternshipApplicationContent({ onSuccess }: { onSuccess: () => void }) {
   const [agreed, setAgreed] = useState(false);
   const [resume, setResume] = useState<File | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [applicationLetter, setApplicationLetter] = useState<File | null>(null);
+  const [headshot, setHeadshot] = useState<File | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [localError, setLocalError] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileWidgetHandle>(null);
+  const { mutateAsync: submitInternshipApplication, isPending, error } = useSubmitInternshipApplication();
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  const errorMessage = localError ?? (error ? errorText(error) : null);
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!resume) {
-      setError("Please attach your resume.");
+      setLocalError("Please attach your resume.");
       return;
     }
-    const f = formEntriesToObject(e.currentTarget);
-    trackEvent("internship_application", { job_role: f.jobRole });
+    setLocalError(null);
 
-    const subject = `Internship Application — ${f.jobRole ?? ""}`;
-    const body = [
-      `Name: ${f.fullName ?? ""}`,
-      `Email: ${f.email ?? ""}`,
-      `Phone: ${f.phone ?? ""}`,
-      `Qualification: ${f.qualification ?? ""}`,
-      `Job Role: ${f.jobRole ?? ""}`,
-      f.subject && `Subject: ${f.subject}`,
-      "",
-      "Please attach your resume, application letter, and headshot to this email before sending.",
-    ]
-      .filter(Boolean)
-      .join("\n");
-    window.location.href = `mailto:${INTERNSHIP_INBOX}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const formData = new FormData(e.currentTarget);
+    // Optional fields left blank would otherwise submit as "", which the
+    // backend's validation rejects — omit them so it falls back to its own defaults.
+    for (const [key, value] of Array.from(formData.entries())) {
+      if (typeof value === "string" && value.trim() === "") formData.delete(key);
+    }
+    formData.set("resume", resume);
+    if (applicationLetter) formData.set("application_letter", applicationLetter);
+    if (headshot) formData.set("headshot", headshot);
+    formData.set("marketing_consent", agreed ? "true" : "false");
+    if (turnstileToken) formData.set("cf-turnstile-response", turnstileToken);
 
-    onSuccess();
+    try {
+      const jobRole = formData.get("job_role");
+      await submitInternshipApplication(formData);
+      trackEvent("internship_application", { job_role: typeof jobRole === "string" ? jobRole : undefined });
+      onSuccess();
+    } catch {
+      turnstileRef.current?.reset();
+    }
   }
 
   return (
     <FormCard title="Internship Application Form">
       <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
-        <p className="text-[#6B7280] text-sm leading-relaxed -mt-2">
-          This opens a pre-filled email to our team — please attach your resume and any other documents before
-          sending it.
-        </p>
-        <FormField label="Name" required name="fullName" type="text" placeholder="Your full name" />
+        <FormField label="Name" required name="full_name" type="text" placeholder="Your full name" />
         <FormRow>
           <FormField label="Email" required name="email" type="email" placeholder="Your email address" />
           <FormField label="Phone Number" required name="phone" type="tel" placeholder="Your phone number" />
         </FormRow>
         <FormRow>
           <FormField label="Qualification" required name="qualification" type="text" placeholder="e.g. BSc Computer Science" />
-          <FormField label="Job Role" required name="jobRole" type="text" placeholder="Area you're interested in" />
+          <FormField label="Job Role" required name="job_role" type="text" placeholder="Area you're interested in" />
         </FormRow>
         <FormField label="Subject" name="subject" type="text" placeholder="What would you like us to know?" />
         <FormFileUpload label="Resume" required accept=".pdf,.doc,.docx" onFileChange={setResume} />
-        <FormFileUpload label="Application Letter" accept=".pdf,.doc,.docx" />
-        <FormFileUpload label="Your Headshot" accept=".jpg,.jpeg,.png" />
+        <FormFileUpload label="Application Letter" accept=".pdf,.doc,.docx" onFileChange={setApplicationLetter} />
+        <FormFileUpload label="Your Headshot" accept=".jpg,.jpeg,.png" onFileChange={setHeadshot} />
         <IcentraCheckbox checked={agreed} onChange={setAgreed} />
-        {error && <p className="text-red-600 text-sm text-center">{error}</p>}
-        <FormSubmit label="Continue to Email" />
+        <TurnstileWidget ref={turnstileRef} onVerify={setTurnstileToken} />
+        {errorMessage && <p className="text-red-600 text-sm text-center">{errorMessage}</p>}
+        <FormSubmit label={isPending ? "Submitting…" : "Submit Application"} />
       </form>
     </FormCard>
   );
@@ -99,8 +100,8 @@ export function InternshipApplicationModal({
       <FormModal open={open} onClose={handleClose} maxWidth="max-w-[860px]">
         {submitted ? (
           <ApplicationSuccess
-            title="Almost Done"
-            message="We've opened a pre-filled email to our team — attach your resume and any other documents, then send it to complete your application."
+            title="Application Received"
+            message="Thanks for applying. Our team will review your application and get back to you by email."
             onClose={handleClose}
           />
         ) : (
