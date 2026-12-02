@@ -189,7 +189,7 @@ export default function OurSolutionsPage() {
              domain, pulled straight from each category's own data
              (tagline, intro copy, and all 4 of its subcategories).
       ══════════════════════════════════════ */}
-      <section className="bg-white py-16 lg:py-20">
+      <section id="solutions-grid" className="bg-white py-16 lg:py-20 scroll-mt-20">
         <div className="max-w-7xl mx-auto px-6">
           <SectionHeading
             title="Explore Every Solution"

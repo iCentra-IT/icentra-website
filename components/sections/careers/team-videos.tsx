@@ -29,17 +29,19 @@ export default function TeamVideos({ videos }: { videos: TeamVideo[] }) {
   return (
     <>
       <StaggerGroup className="grid grid-cols-2 lg:grid-cols-3 gap-5">
-        {videos.map((member, i) => (
+        {videos.map((member, i) => {
+          const label = member.name ? `Play video featuring ${member.name}` : `Play Life at iCentra video ${i + 1}`;
+          return (
           <StaggerItem key={`${member.name}-${i}`} className="flex flex-col gap-3">
             <button
               type="button"
               onClick={() => setActiveId(member.youtubeId)}
-              aria-label={`Play video featuring ${member.name}`}
+              aria-label={label}
               className="group relative w-full aspect-square rounded-xl overflow-hidden bg-[#D1D5DB] cursor-pointer"
             >
               <Image
                 src={thumbnailUrl(member.youtubeId)}
-                alt={member.name}
+                alt={member.name || `Life at iCentra video ${i + 1}`}
                 fill
                 className="object-cover"
                 sizes="260px"
@@ -57,7 +59,8 @@ export default function TeamVideos({ videos }: { videos: TeamVideo[] }) {
               <p className="text-[#6B7280] text-xs">{member.role}</p>
             </div>
           </StaggerItem>
-        ))}
+          );
+        })}
       </StaggerGroup>
 
       {activeId && (

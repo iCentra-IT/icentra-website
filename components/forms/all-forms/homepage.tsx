@@ -19,7 +19,7 @@ function HomepageFormContent() {
         </FormRow>
         <FormField   label="Company"       required name="company"   type="text"  placeholder="Enter Company" />
         <FormSelect  label="Industry"      required name="industry"  options={INDUSTRY_OPTS}  placeholder="Select Industry" />
-        <FormSelect  label="Preferred Solution"      name="solution" options={SOLUTION_OPTS}  placeholder="Select Industry" />
+        <FormSelect  label="Preferred Solution"      name="solution" options={SOLUTION_OPTS}  placeholder="Select Solution" />
         <FormTextarea label="Message"                name="message"  rows={5}     placeholder="Type your message here..." />
         <IcentraCheckbox checked={agreed} onChange={setAgreed} />
         <FormSubmit />

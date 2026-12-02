@@ -5,7 +5,7 @@ import { FormField, FormRow, FormSelect, FormTextarea, IcentraCheckbox } from ".
 import TurnstileWidget, { type TurnstileWidgetHandle } from "../turnstile-widget";
 import { useSubmitContactInquiry } from "@/lib/queries/contact";
 import { trackEvent } from "@/lib/analytics/track";
-import { INDUSTRY_OPTS, errorText, formEntriesToObject } from "./shared";
+import { INDUSTRY_OPTS, SERVICE_INTEREST_OPTS, errorText, formEntriesToObject } from "./shared";
 
 /**
  * ContactInquiryForm
@@ -32,11 +32,12 @@ export function ContactInquiryForm() {
         email: f.email,
         organization: f.organization,
         industry: f.industry,
+        subject: f.serviceInterest,
         message: f.message || "(No additional details provided.)",
         marketing_consent: agreed,
         ...(turnstileToken && { "cf-turnstile-response": turnstileToken }),
       });
-      trackEvent("contact_form_submit", { industry: f.industry });
+      trackEvent("contact_form_submit", { industry: f.industry, service_interest: f.serviceInterest });
       setSubmitted(true);
     } catch {
       turnstileRef.current?.reset();
@@ -82,6 +83,12 @@ export function ContactInquiryForm() {
           <FormField label="Organization" name="organization" type="text" placeholder="Enter your organization" />
         </FormRow>
         <FormSelect label="Industry" required name="industry" options={INDUSTRY_OPTS} placeholder="Select Industry" />
+        <FormSelect
+          label="What can we help with?"
+          name="serviceInterest"
+          options={SERVICE_INTEREST_OPTS}
+          placeholder="Select a service"
+        />
         <FormTextarea label="How Can we help you?" name="message" rows={4} placeholder="Tell us how we can help..." />
         <IcentraCheckbox checked={agreed} onChange={setAgreed} />
         <TurnstileWidget ref={turnstileRef} onVerify={setTurnstileToken} />

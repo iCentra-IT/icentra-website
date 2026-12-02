@@ -104,7 +104,7 @@ export default async function IndustriesPage() {
           {industryTags.map((tag) => (
             <span
               key={tag}
-              className="px-3.5 py-1.5 rounded-full border border-white/30 text-white/80 text-xs font-medium hover:bg-white/10 hover:text-white cursor-pointer transition-colors"
+              className="px-3.5 py-1.5 rounded-full border border-white/30 text-white/80 text-xs font-medium"
             >
               {tag}
             </span>
@@ -183,7 +183,10 @@ export default async function IndustriesPage() {
           <p className="text-[#6B7280] text-sm leading-relaxed">
             Subscribe to receive the latest articles, reports, and event invitations delivered straight to your inbox.
           </p>
-          <NewsletterModal triggerClassName="inline-flex items-center px-7 py-3.5 rounded-full bg-[#0066FF] text-white text-sm font-semibold hover:bg-[#25429A] transition-colors mt-1" />
+          <NewsletterModal
+            triggerLabel="Subscribe"
+            triggerClassName="inline-flex items-center px-7 py-3.5 rounded-full bg-[#0066FF] text-white text-sm font-semibold hover:bg-[#25429A] transition-colors mt-1"
+          />
         </Reveal>
       </section>
 
@@ -237,13 +240,13 @@ export default async function IndustriesPage() {
           </p>
           <div className="flex flex-wrap gap-3 justify-center mt-2">
             <Link
-              href="/events"
+              href="/events#upcoming"
               className="inline-flex items-center px-7 py-3.5 rounded-full bg-[#0066FF] text-white text-sm font-semibold hover:bg-light-blue hover:text-[#1A274F] transition-colors"
             >
               View Upcoming Webinars
             </Link>
             <Link
-              href="/events"
+              href="/events#past-webinars"
               className="inline-flex items-center px-7 py-3.5 rounded-full border border-white/30 text-white text-sm font-semibold hover:bg-white/10 transition-colors"
             >
               View Past Recordings

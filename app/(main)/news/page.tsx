@@ -130,10 +130,10 @@ export default async function NewsInsightPage() {
       <section className="relative bg-[#1A274F] overflow-hidden py-16 lg:py-20">
         <div className="relative z-10 flex flex-col items-center text-center gap-7 px-6">
           <h2 className="text-white text-[24px] sm:text-[30px] lg:text-[36px] font-bold leading-tight max-w-155">
-            Company brand assets (downloadable logos) in all format
+            Get the iCentra Corporate Brochure
           </h2>
           <ResourceDownloadModal
-            triggerLabel="Download"
+            triggerLabel="Download Brochure"
             triggerClassName="inline-flex items-center px-8 py-3.5 rounded-full bg-[#0066FF] text-white text-sm font-semibold hover:bg-light-blue hover:text-[#1A274F] transition-colors"
           />
         </div>

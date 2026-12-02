@@ -78,10 +78,11 @@ export function organizationJsonLd() {
     url: SITE_URL,
     logo: `${SITE_URL}/logo.png`,
     sameAs: [
-      "https://twitter.com/icentra",
-      "https://facebook.com/icentra",
-      "https://instagram.com/icentra",
-      "https://youtube.com/icentra",
+      "https://www.linkedin.com/company/icentraglobal/",
+      "https://x.com/iCentra",
+      "https://www.facebook.com/share/1JLQwgXbxN/?mibextid=wwXIfr",
+      "https://www.instagram.com/icentra",
+      "https://www.youtube.com/@icentra",
     ],
   };
 }

@@ -10,9 +10,9 @@ import CheckList from "@/components/sections/partnerships/check-list";
 import StepList from "@/components/sections/partnerships/step-list";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/ui/motion/reveal";
 import { pageMetadata } from "@/lib/seo";
-import { partnershipsHub, partnerships, DISCOVERY_EMAIL } from "@/lib/data/partnerships";
+import { partnershipsHub, partnerships, partnershipInterestOptions, DISCOVERY_EMAIL } from "@/lib/data/partnerships";
 import { InquiryModal } from "@/components/forms/all-forms";
-import { CALENDLY_URL } from "@/lib/constants";
+import { CALENDLY_URL, ALIGNMENT_RETREAT_PATH } from "@/lib/constants";
 
 export const metadata: Metadata = pageMetadata({
   title: "Partnerships",
@@ -56,19 +56,6 @@ function PartnershipIcon({ slug }: { slug: string }) {
     </svg>
   );
 }
-
-// Maps each partnership's slug to the `interest` enum value the
-// /api/v1/partnerships/inquiries/ endpoint expects.
-const PARTNERSHIP_INTEREST_MAP: Record<string, string> = {
-  "workforce-capability": "workforce_capability",
-  "ai-transformation": "ai_transformation",
-  "pmocentra": "pmo",
-  "complycentra": "compliance",
-};
-const partnershipInterestOptions = partnerships.map((p) => ({
-  label: p.name,
-  value: PARTNERSHIP_INTEREST_MAP[p.slug] ?? "",
-}));
 
 export default function PartnershipsPage() {
   return (
@@ -239,6 +226,23 @@ export default function PartnershipsPage() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* ══════════════════════════════════════
+          6B. ALIGNMENT RETREAT CALLOUT
+      ══════════════════════════════════════ */}
+      <section className="bg-white py-10 border-t border-[#DCE0E8]">
+        <Reveal className="max-w-7xl mx-auto px-6 flex flex-wrap items-center justify-between gap-5">
+          <p className="text-[#1A274F] text-base lg:text-lg font-semibold max-w-2xl">
+            Start with an Alignment Retreat: diagnose, align, and check for drift after 90 days.
+          </p>
+          <Link
+            href={ALIGNMENT_RETREAT_PATH}
+            className="inline-flex items-center px-7 py-3.5 rounded-full bg-[#0066FF] text-white text-sm font-semibold hover:bg-[#25429A] transition-colors shrink-0"
+          >
+            Explore the Alignment Retreat
+          </Link>
+        </Reveal>
       </section>
 
       {/* ══════════════════════════════════════

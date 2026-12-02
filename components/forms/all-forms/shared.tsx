@@ -14,6 +14,8 @@ export const URGENCY_OPTS        = ["Low", "Medium", "High", "Critical"];
 
 export const SUBJECT_OPTS        = ["General Inquiry", "Partnership", "Media & Press", "Complaint", "Other"];
 
+export const SERVICE_INTEREST_OPTS = ["General Inquiry", "Alignment Retreat", "Partnership", "Media & Press", "Other"];
+
 export const INDUSTRY_OPTS = ["Government", "Not-for-Profit", "Banking & Finance", "Telecoms & IT", "Construction", "Oil & Gas", "Health", "Agriculture", "Education", "Manufacturing", "Defence", "Media"];
 
 export const SOLUTION_OPTS       = ["Enterprise Transformation", "Cybersecurity & GRC", "Strategy & Execution", "Learning & Talent"];

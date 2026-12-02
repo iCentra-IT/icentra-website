@@ -563,3 +563,16 @@ export const partnerships: Partnership[] = [
 export function getPartnershipBySlug(slug: string) {
   return partnerships.find((partnership) => partnership.slug === slug);
 }
+
+/** Maps each partnership's slug to the `interest` enum value the /api/v1/partnerships/inquiries/ endpoint expects. */
+export const PARTNERSHIP_INTEREST_MAP: Record<string, string> = {
+  "workforce-capability": "workforce_capability",
+  "ai-transformation": "ai_transformation",
+  pmocentra: "pmo",
+  complycentra: "compliance",
+};
+
+export const partnershipInterestOptions = partnerships.map((p) => ({
+  label: p.name,
+  value: PARTNERSHIP_INTEREST_MAP[p.slug] ?? "",
+}));

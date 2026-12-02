@@ -47,7 +47,7 @@ export default function EventsPage() {
       {/* ══════════════════════════════════════
           3. UPCOMING WEBINAR — featured card
       ══════════════════════════════════════ */}
-      <section className="bg-[#F7F9FC] py-16 lg:py-20">
+      <section id="upcoming" className="bg-[#F7F9FC] py-16 lg:py-20 scroll-mt-20">
         <div className="max-w-7xl mx-auto px-6">
           <SectionHeading title="Upcoming Events" className="mb-10" />
           <UpcomingWebinarCard />
@@ -85,7 +85,7 @@ export default function EventsPage() {
       {/* ══════════════════════════════════════
           6. PAST WEBINARS
       ══════════════════════════════════════ */}
-      <section className="bg-white pb-16 lg:pb-20">
+      <section id="past-webinars" className="bg-white pb-16 lg:pb-20 scroll-mt-20">
         <div className="max-w-7xl mx-auto px-6">
           <PastWebinarsGrid />
         </div>

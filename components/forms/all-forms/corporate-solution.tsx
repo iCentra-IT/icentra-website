@@ -15,15 +15,15 @@ function CorporateSolutionContent() {
         </FormRow>
         <FormRow>
           <FormField label="Email"         required name="email"     type="email" placeholder="Enter Email" />
-          <FormField label="Phone Number"  required name="phone"     type="tel"   placeholder="select organization" />
+          <FormField label="Phone Number"  required name="phone"     type="tel"   placeholder="Enter phone number" />
         </FormRow>
         <FormField   label="Company"        required name="company"          type="text"  placeholder="Enter Company" />
         <FormSelect  label="Industry"       required name="industry"         options={INDUSTRY_OPTS}      placeholder="Select Industry" />
-        <FormSelect  label="Corporate Solution"       name="corpSolution"    options={CORP_SOLUTION_OPTS} placeholder="Select Industry" />
+        <FormSelect  label="Corporate Solution"       name="corpSolution"    options={CORP_SOLUTION_OPTS} placeholder="Select Solution" />
         <FormTextarea label="Message"                 name="message"         rows={6}     placeholder="Tell us about your needs..." />
         <FormRow>
-          <FormField  label="Preferred Contact Method" name="contactMethod"  type="text"  placeholder="Enter Email" />
-          <FormSelect label="Timeline"                  name="timeline"      options={TIMELINE_OPTS}      placeholder="select organization" />
+          <FormField  label="Preferred Contact Method" name="contactMethod"  type="text"  placeholder="e.g. Email, Phone, Video Call" />
+          <FormSelect label="Timeline"                  name="timeline"      options={TIMELINE_OPTS}      placeholder="Select Timeline" />
         </FormRow>
         <IcentraCheckbox checked={agreed} onChange={setAgreed} />
         <FormSubmit />

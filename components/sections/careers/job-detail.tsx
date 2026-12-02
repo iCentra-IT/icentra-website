@@ -47,7 +47,7 @@ export default function JobDetail({ slug }: { slug: string }) {
             Try again
           </button>
           <Link
-            href="/career"
+            href="/career/opportunities"
             className="px-6 py-3 rounded-full border border-[#DCE0E8] text-[#374151] text-sm font-semibold hover:border-[#0066FF] hover:text-[#0066FF] transition-colors"
           >
             Back to all openings
@@ -149,7 +149,7 @@ export default function JobDetail({ slug }: { slug: string }) {
           </Reveal>
 
           <Link
-            href="/career"
+            href="/career/opportunities"
             className="inline-flex items-center gap-2 text-[#0066FF] text-sm font-semibold hover:gap-3 transition-all w-fit"
           >
             ← Back to all openings

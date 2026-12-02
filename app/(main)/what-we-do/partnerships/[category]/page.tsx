@@ -11,7 +11,8 @@ import CheckList from "@/components/sections/partnerships/check-list";
 import PricingTable from "@/components/sections/partnerships/pricing-table";
 import { Reveal } from "@/components/ui/motion/reveal";
 import { pageMetadata } from "@/lib/seo";
-import { partnerships, getPartnershipBySlug, DISCOVERY_EMAIL } from "@/lib/data/partnerships";
+import { partnerships, getPartnershipBySlug, PARTNERSHIP_INTEREST_MAP, DISCOVERY_EMAIL } from "@/lib/data/partnerships";
+import { InquiryModal } from "@/components/forms/all-forms";
 
 interface PageProps {
   params: Promise<{ category: string }>;
@@ -62,12 +63,16 @@ export default async function PartnershipDetailPage({ params }: PageProps) {
             </svg>
             Back to Partnerships
           </Link>
-          <Link
-            href="/contact"
-            className="inline-flex items-center px-7 py-3.5 rounded-full bg-[#0066FF] text-white text-sm font-semibold hover:bg-light-blue hover:text-[#1A274F] transition-colors w-fit"
-          >
-            {partnership.heroCtaLabel}
-          </Link>
+          <InquiryModal
+            formTitle={partnership.heroCtaLabel}
+            inquiryType="partnerships"
+            contextLabel={`${partnership.name} Hero`}
+            defaultInterest={PARTNERSHIP_INTEREST_MAP[partnership.slug]}
+            messageLabel="Tell us about your goals"
+            messagePlaceholder={`What would you like the ${partnership.name} engagement to address?`}
+            triggerLabel={partnership.heroCtaLabel}
+            triggerClassName="inline-flex items-center px-7 py-3.5 rounded-full bg-[#0066FF] text-white text-sm font-semibold hover:bg-light-blue hover:text-[#1A274F] transition-colors w-fit"
+          />
         </div>
       </PageHero>
 
@@ -163,7 +168,7 @@ export default async function PartnershipDetailPage({ params }: PageProps) {
         ctaLabel="Get in Touch"
         ctaHref="/contact"
         bgClassName="bg-[#25429A]"
-        // extraLinks={[{ label: DISCOVERY_EMAIL, href: `mailto:${DISCOVERY_EMAIL}` }]}
+        extraLinks={[{ label: "Email Us Directly", href: `mailto:${DISCOVERY_EMAIL}` }]}
       />
 
     </main>

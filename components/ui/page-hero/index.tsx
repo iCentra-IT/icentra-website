@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 
 interface PageHeroProps {
@@ -10,6 +11,8 @@ interface PageHeroProps {
   subtext?: string;
   /** Optional small uppercase pill rendered above the headline, e.g. "What We Do · Continuous Transformation" */
   eyebrow?: string;
+  /** Optional breadcrumb trail rendered above the eyebrow, e.g. [{label:"Continuous Transformation", href:"/what-we-do/continuous-transformation"}, {label:"Alignment Retreat"}] */
+  breadcrumb?: { label: string; href?: string }[];
   /** Optional extra content (breadcrumb, badge, CTA) below subtext */
   children?: ReactNode;
   /** Overrides the default shared texture with a page-specific photo (e.g. an event's cover image). */
@@ -28,7 +31,7 @@ interface PageHeroProps {
  *     subtext="Founded in 2009 in Abuja, Nigeria…"
  *   />
  */
-export default function PageHero({ headline, subtext, eyebrow, children, backgroundImage }: PageHeroProps) {
+export default function PageHero({ headline, subtext, eyebrow, breadcrumb, children, backgroundImage }: PageHeroProps) {
   return (
     <section className="relative w-full overflow-hidden bg-no-repeat bg-cover bg-center" style={{
       backgroundImage: backgroundImage
@@ -38,6 +41,29 @@ export default function PageHero({ headline, subtext, eyebrow, children, backgro
 
       {/* ── Content ── */}
       <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 pt-20 pb-16 lg:pt-24 lg:pb-20">
+
+        {/* Breadcrumb */}
+        {breadcrumb && breadcrumb.length > 0 && (
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+            className="text-white/60 text-xs mb-4"
+          >
+            {breadcrumb.map((item, i) => (
+              <span key={item.label}>
+                {i > 0 && <span className="mx-1.5">›</span>}
+                {item.href ? (
+                  <Link href={item.href} className="hover:text-light-blue transition-colors">
+                    {item.label}
+                  </Link>
+                ) : (
+                  item.label
+                )}
+              </span>
+            ))}
+          </motion.p>
+        )}
 
         {/* Eyebrow */}
         {eyebrow && (

@@ -15,11 +15,11 @@ function IndividualLearningContent() {
         </FormRow>
         <FormRow>
           <FormField label="Email"         required name="email"     type="email" placeholder="Enter Email" />
-          <FormField label="Phone Number"  required name="phone"     type="tel"   placeholder="select organization" />
+          <FormField label="Phone Number"  required name="phone"     type="tel"   placeholder="Enter phone number" />
         </FormRow>
         <FormSelect label="Career Level"     required name="careerLevel"  options={CAREER_OPTS}     placeholder="Select Career level" />
-        <FormSelect label="Preferred Date/Time" required name="dateTime"  options={TIME_SLOT_OPTS}  placeholder="Select Industry" />
-        <FormSelect label="Area of Interest"    name="areaOfInterest"     options={SOLUTION_OPTS}   placeholder="Select Industry" />
+        <FormSelect label="Preferred Date/Time" required name="dateTime"  options={TIME_SLOT_OPTS}  placeholder="Select a time slot" />
+        <FormSelect label="Area of Interest"    name="areaOfInterest"     options={SOLUTION_OPTS}   placeholder="Select a solution" />
         <IcentraCheckbox checked={agreed} onChange={setAgreed} />
         <FormSubmit />
       </form>

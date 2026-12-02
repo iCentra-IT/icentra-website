@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { FormCard, FormField, FormModal, FormRow, FormSelect, FormSubmit, FormTextarea } from "../form-component";
+import { FormCard, FormField, FormModal, FormRow, FormSelect, FormSubmit, FormTextarea, IcentraCheckbox } from "../form-component";
+import Link from "next/link";
 import TurnstileWidget, { type TurnstileWidgetHandle } from "../turnstile-widget";
 import { type PreferredQuarter, type HowHeard } from "@/lib/api/speakers";
 import { usePillars } from "@/lib/queries/pillars";
@@ -11,6 +12,8 @@ import { ApplicationSuccess, HOW_HEARD_OPTS, PREFERRED_QUARTER_OPTS, errorText, 
 
 function SpeakerApplicationContent({ onSuccess }: { onSuccess: () => void }) {
   const [turnstileToken, setTurnstileToken] = useState("");
+  const [consentToRecord, setConsentToRecord] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
   const turnstileRef = useRef<TurnstileWidgetHandle>(null);
 
   // Pillar picker is optional — the proposal just won't be tied to one, so a
@@ -34,6 +37,8 @@ function SpeakerApplicationContent({ onSuccess }: { onSuccess: () => void }) {
         previous_speaking_experience: f.experience,
         linkedin_url: f.linkedin,
         how_heard: f.referral as HowHeard | undefined,
+        consent_to_record: consentToRecord,
+        marketing_consent: marketingConsent,
         ...(turnstileToken && { "cf-turnstile-response": turnstileToken }),
       });
       trackEvent("speaker_application", { pillar: f.pillar, preferred_quarter: f.quarter });
@@ -67,11 +72,41 @@ function SpeakerApplicationContent({ onSuccess }: { onSuccess: () => void }) {
         <FormTextarea label="Previous Speaking Experience"                          name="experience" rows={4} placeholder="Brief summary of past speaking engagements (optional)" />
         <FormField    label="LinkedIn Profile URL"                                  name="linkedin"   type="url" placeholder="https://linkedin.com/in/..." />
         <FormSelect   label="How did you hear about us?"                            name="referral"   options={HOW_HEARD_OPTS} placeholder="Select..." />
+        <label className="flex items-start gap-3 cursor-pointer group">
+          <div className="relative mt-0.5 shrink-0">
+            <input
+              type="checkbox"
+              checked={consentToRecord}
+              onChange={(e) => setConsentToRecord(e.target.checked)}
+              className="sr-only"
+            />
+            <div
+              className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
+                consentToRecord ? "bg-[#0066FF] border-[#0066FF]" : "bg-white border-[#DCE0E8] group-hover:border-[#0066FF]"
+              }`}
+            >
+              {consentToRecord && (
+                <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              )}
+            </div>
+          </div>
+          <span className="text-[#374151] text-sm leading-relaxed">
+            I agree to this session being recorded for on-demand viewing.
+          </span>
+        </label>
+        <IcentraCheckbox checked={marketingConsent} onChange={setMarketingConsent} />
         {error && <p className="text-red-600 text-sm">{errorText(error)}</p>}
         <TurnstileWidget ref={turnstileRef} onVerify={setTurnstileToken} />
         <FormSubmit label={isPending ? "Submitting…" : "Submit application"} align="left" tone="navy" />
         <p className="text-[#9CA3AF] text-xs leading-relaxed">
-          Submits to events@icentra.com. Auto-response confirms receipt and a 5 to 7 business day review window.
+          Submitting sends your proposal to our events team for review. An auto-response confirms receipt, with a 5
+          to 7 business day review window. By submitting, you agree to our{" "}
+          <Link href="/legal/privacy" className="text-[#0066FF] hover:underline">
+            Privacy Policy
+          </Link>
+          .
         </p>
       </form>
     </FormCard>

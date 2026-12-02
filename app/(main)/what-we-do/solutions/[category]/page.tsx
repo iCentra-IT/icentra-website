@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
 import HowWeDoIt from "@/components/sections/solutions/how-we-do-it";
 import DottedCtaBanner from "@/components/ui/dotted-cta-banner";
 import { Reveal } from "@/components/ui/motion/reveal";
 import { pageMetadata } from "@/lib/seo";
 import { getSolutionCategoryBySlug, solutionCategories } from "@/lib/data/solutions";
+import { ALIGNMENT_RETREAT_PATH } from "@/lib/constants";
 
 interface PageProps {
   params: Promise<{ category: string }>;
@@ -82,6 +84,23 @@ export default async function SolutionCategoryPage({ params }: PageProps) {
           href: `/what-we-do/solutions/${category.slug}/${sub.slug}`,
         }))}
       />
+
+      {/* ══════════════════════════════════════
+          2B. ALIGNMENT RETREAT CROSS-LINK (Strategy & Execution only)
+      ══════════════════════════════════════ */}
+      {category.slug === "strategy-execution" && (
+        <section className="bg-[#F7F9FC] py-8">
+          <Reveal className="max-w-7xl mx-auto px-6 text-center">
+            <p className="text-[#374151] text-sm">
+              Aligning your leadership team first?{" "}
+              <Link href={ALIGNMENT_RETREAT_PATH} className="text-[#0066FF] font-semibold hover:underline">
+                See the Alignment Retreat
+              </Link>
+              .
+            </p>
+          </Reveal>
+        </section>
+      )}
 
       {/* ══════════════════════════════════════
           3. CTA

@@ -3,6 +3,7 @@
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { FormCard, FormField, FormTextarea, FormSubmit } from "@/components/forms/form-component";
+import { NewsletterModal } from "@/components/forms/all-forms";
 import { ApiError } from "@/lib/api/client";
 import { useUnsubscribeNewsletter } from "@/lib/queries/newsletter";
 
@@ -39,6 +40,10 @@ function UnsubscribeForm() {
           <p className="text-[#374151] text-sm leading-relaxed max-w-sm">
             {email} has been removed from the iCentra newsletter. You can resubscribe any time.
           </p>
+          <NewsletterModal
+            triggerLabel="Resubscribe"
+            triggerClassName="mt-2 px-7 py-3 rounded-full bg-[#0066FF] text-white text-sm font-semibold hover:bg-[#25429A] transition-colors cursor-pointer"
+          />
         </div>
       </FormCard>
     );

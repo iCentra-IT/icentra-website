@@ -14,7 +14,7 @@ import { pageMetadata } from "@/lib/seo";
 import { ArchitectureDiagram } from "@/components/sections/continuous-transformation/architecture-diagram";
 import { getPartnershipBySlug } from "@/lib/data/partnerships";
 import { AssessmentRequestModal } from "@/components/forms/all-forms";
-import { CALENDLY_URL } from "@/lib/constants";
+import { CALENDLY_URL, ALIGNMENT_RETREAT_PATH } from "@/lib/constants";
 import { sanityFetch } from "@/sanity/lib/live";
 import { postImageUrl } from "@/sanity/lib/image";
 import { POSTS_BY_CATEGORY_QUERY } from "@/sanity/lib/queries";
@@ -443,6 +443,23 @@ export default async function ContinuousTransformationPage() {
             </Link>
           </Reveal>
         </div>
+      </section>
+
+      {/* ══════════════════════════════════════
+          5B. ALIGNMENT RETREAT CALLOUT
+      ══════════════════════════════════════ */}
+      <section className="bg-[#EAF3FB] py-10">
+        <Reveal className="max-w-7xl mx-auto px-6 flex flex-wrap items-center justify-between gap-5">
+          <p className="text-[#1A274F] text-base lg:text-lg font-semibold max-w-2xl">
+            Put the 4P Alignment Architecture™ to work with your leadership team.
+          </p>
+          <Link
+            href={ALIGNMENT_RETREAT_PATH}
+            className="inline-flex items-center px-7 py-3.5 rounded-full bg-[#0066FF] text-white text-sm font-semibold hover:bg-[#25429A] transition-colors shrink-0"
+          >
+            Book an Alignment Retreat
+          </Link>
+        </Reveal>
       </section>
 
       {/* ══════════════════════════════════════

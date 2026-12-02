@@ -16,6 +16,7 @@ function InquiryFormContent({
   contextLabel,
   selectLabel,
   interestOptions,
+  defaultInterest,
   messageLabel = "How can we help?",
   messagePlaceholder = "Tell us about your goals...",
   onSuccess,
@@ -26,6 +27,8 @@ function InquiryFormContent({
   contextLabel: string;
   selectLabel?: string;
   interestOptions?: { label: string; value: string }[];
+  /** A fixed interest value to send even when no selector is shown (e.g. arriving from a specific partnership's own page). */
+  defaultInterest?: string;
   messageLabel?: string;
   messagePlaceholder?: string;
   onSuccess: () => void;
@@ -40,6 +43,7 @@ function InquiryFormContent({
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = formEntriesToObject(e.currentTarget);
+    const interest = f.interest ?? defaultInterest;
     const shared = {
       first_name: f.firstName,
       last_name: f.lastName,
@@ -53,11 +57,11 @@ function InquiryFormContent({
 
     try {
       if (inquiryType === "solutions") {
-        await solutionInquiry.mutateAsync({ ...shared, interest: f.interest as SolutionInterest | undefined });
+        await solutionInquiry.mutateAsync({ ...shared, interest: interest as SolutionInterest | undefined });
       } else {
-        await partnershipInquiry.mutateAsync({ ...shared, interest: f.interest as PartnershipInterest | undefined });
+        await partnershipInquiry.mutateAsync({ ...shared, interest: interest as PartnershipInterest | undefined });
       }
-      trackEvent("inquiry_form_submit", { context: contextLabel, interest: f.interest });
+      trackEvent("inquiry_form_submit", { context: contextLabel, interest });
       onSuccess();
     } catch {
       turnstileRef.current?.reset();
@@ -95,6 +99,7 @@ export function InquiryModal({
   contextLabel,
   selectLabel,
   interestOptions,
+  defaultInterest,
   messageLabel,
   messagePlaceholder,
   successTitle = "Message Sent",
@@ -107,6 +112,7 @@ export function InquiryModal({
   contextLabel: string;
   selectLabel?: string;
   interestOptions?: { label: string; value: string }[];
+  defaultInterest?: string;
   messageLabel?: string;
   messagePlaceholder?: string;
   successTitle?: string;
@@ -141,6 +147,7 @@ export function InquiryModal({
             contextLabel={contextLabel}
             selectLabel={selectLabel}
             interestOptions={interestOptions}
+            defaultInterest={defaultInterest}
             messageLabel={messageLabel}
             messagePlaceholder={messagePlaceholder}
             onSuccess={() => setSubmitted(true)}
