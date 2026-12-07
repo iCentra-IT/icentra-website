@@ -18,6 +18,7 @@ import { POSTS_BY_CATEGORY_QUERY } from "@/sanity/lib/queries";
 import { formatPostDate, estimateReadTimeFromText } from "@/sanity/lib/format";
 import Link from "next/link";
 import { pageMetadata, DEFAULT_TITLE, DEFAULT_DESCRIPTION } from "@/lib/seo";
+import { ALIGNMENT_RETREAT_PATH } from "@/lib/constants";
 
 export const metadata: Metadata = {
   ...pageMetadata({
@@ -136,6 +137,17 @@ export default async function HomePage() {
           4. OUR TRUSTED PARTNERS
       ══════════════════════════════════════ */}
       <TrustedPartners />
+
+      {/* ══════════════════════════════════════
+          4b. ALIGNMENT RETREAT — CTA BANNER
+      ══════════════════════════════════════ */}
+      <DiscoverBanner
+        headline={"Get Your Leadership Team Aligned"}
+        subtext="Book an Alignment Retreat — a facilitated retreat for CEOs and executive teams, from diagnosis to a 90-day drift check, built on the 4P Alignment Architecture™."
+        primaryCta={{ label: "Book an Alignment Retreat", href: ALIGNMENT_RETREAT_PATH }}
+        image="/images/cont-trans/cont2.jpg"
+        imageAlt="Executive leadership team in a facilitated alignment retreat session"
+      />
 
       {/* ══════════════════════════════════════
           5. HIGHLIGHTED TRANSFORMATION PROJECTS — real case studies, carousel + View All

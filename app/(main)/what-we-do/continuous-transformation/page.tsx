@@ -287,6 +287,23 @@ export default async function ContinuousTransformationPage() {
       </section>
 
       {/* ══════════════════════════════════════
+          3B. ALIGNMENT RETREAT CALLOUT
+      ══════════════════════════════════════ */}
+      <section className="bg-[#EAF3FB] py-10">
+        <Reveal className="max-w-7xl mx-auto px-6 flex flex-wrap items-center justify-between gap-5">
+          <p className="text-[#1A274F] text-base lg:text-lg font-semibold max-w-2xl">
+            Put the 4P Alignment Architecture™ to work with your leadership team.
+          </p>
+          <Link
+            href={ALIGNMENT_RETREAT_PATH}
+            className="inline-flex items-center px-7 py-3.5 rounded-full bg-[#0066FF] text-white text-sm font-semibold hover:bg-[#25429A] transition-colors shrink-0"
+          >
+            Book an Alignment Retreat
+          </Link>
+        </Reveal>
+      </section>
+
+      {/* ══════════════════════════════════════
           4. HOW WE WORK — Diagnose. Align. Deliver.
       ══════════════════════════════════════ */}
       <section className="bg-white py-16 lg:py-20">
@@ -443,23 +460,6 @@ export default async function ContinuousTransformationPage() {
             </Link>
           </Reveal>
         </div>
-      </section>
-
-      {/* ══════════════════════════════════════
-          5B. ALIGNMENT RETREAT CALLOUT
-      ══════════════════════════════════════ */}
-      <section className="bg-[#EAF3FB] py-10">
-        <Reveal className="max-w-7xl mx-auto px-6 flex flex-wrap items-center justify-between gap-5">
-          <p className="text-[#1A274F] text-base lg:text-lg font-semibold max-w-2xl">
-            Put the 4P Alignment Architecture™ to work with your leadership team.
-          </p>
-          <Link
-            href={ALIGNMENT_RETREAT_PATH}
-            className="inline-flex items-center px-7 py-3.5 rounded-full bg-[#0066FF] text-white text-sm font-semibold hover:bg-[#25429A] transition-colors shrink-0"
-          >
-            Book an Alignment Retreat
-          </Link>
-        </Reveal>
       </section>
 
       {/* ══════════════════════════════════════
