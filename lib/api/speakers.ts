@@ -30,6 +30,8 @@ export interface SpeakerApplicationInput {
   job_title?: string;
   organization?: string;
   phone?: string;
+  industry?: string;
+  location?: string;
   linkedin_url?: string;
   pillar_slug?: string;
   preferred_quarter?: PreferredQuarter;

@@ -8,7 +8,7 @@ import { type PreferredQuarter, type HowHeard } from "@/lib/api/speakers";
 import { usePillars } from "@/lib/queries/pillars";
 import { useSubmitSpeakerApplication } from "@/lib/queries/speakers";
 import { trackEvent } from "@/lib/analytics/track";
-import { ApplicationSuccess, HOW_HEARD_OPTS, PREFERRED_QUARTER_OPTS, errorText, formEntriesToObject } from "./shared";
+import { ApplicationSuccess, HOW_HEARD_OPTS, INDUSTRY_OPTS, PREFERRED_QUARTER_OPTS, errorText, formEntriesToObject } from "./shared";
 
 function SpeakerApplicationContent({ onSuccess }: { onSuccess: () => void }) {
   const [turnstileToken, setTurnstileToken] = useState("");
@@ -31,6 +31,7 @@ function SpeakerApplicationContent({ onSuccess }: { onSuccess: () => void }) {
         job_title: f.jobTitle,
         organization: f.organisation,
         email: f.email,
+        industry: f.industry,
         pillar_slug: f.pillar,
         preferred_quarter: f.quarter as PreferredQuarter | undefined,
         proposed_topic: f.topic,
@@ -59,6 +60,7 @@ function SpeakerApplicationContent({ onSuccess }: { onSuccess: () => void }) {
           <FormField label="Organisation"  required name="organisation" type="text"  placeholder="Your organisation" />
           <FormField label="Email Address" required name="email"        type="email" placeholder="you@example.com" />
         </FormRow>
+        <FormSelect label="Industry" name="industry" options={INDUSTRY_OPTS} placeholder="Select Industry" />
         <FormRow>
           <FormSelect
             label="Pillar / Topic Area"

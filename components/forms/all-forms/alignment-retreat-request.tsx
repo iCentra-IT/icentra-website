@@ -32,7 +32,6 @@ export function AlignmentRetreatRequestForm() {
     const [firstName, ...rest] = (f.fullName ?? "").trim().split(/\s+/);
 
     const message = [
-      f.role && `Role: ${f.role}`,
       f.teamSize && `Size of leadership team: ${f.teamSize}`,
       f.timing && `Preferred timing: ${f.timing}`,
     ]
@@ -45,6 +44,7 @@ export function AlignmentRetreatRequestForm() {
         last_name: rest.join(" ") || undefined,
         email: f.email,
         organization: f.organization,
+        job_title: f.role,
         subject: "Alignment Retreat Request",
         message: message || "(No additional details provided.)",
         marketing_consent: agreed,

@@ -5,7 +5,7 @@ import { FormCard, FormField, FormModal, FormRow, FormSelect, FormSubmit, FormTe
 import TurnstileWidget, { type TurnstileWidgetHandle } from "../turnstile-widget";
 import { useRegisterForEvent } from "@/lib/queries/events";
 import { trackEvent } from "@/lib/analytics/track";
-import { ApplicationSuccess, DEFAULT_WEBINAR_IMAGE, REMINDER_OPTS, TIMEZONE_OPTS, errorText, formEntriesToObject } from "./shared";
+import { ApplicationSuccess, DEFAULT_WEBINAR_IMAGE, INDUSTRY_OPTS, REMINDER_OPTS, TIMEZONE_OPTS, errorText, formEntriesToObject } from "./shared";
 
 const ATTENDANCE_MODE_OPTS = [
   { label: "Virtual / Online", value: "online" },
@@ -45,6 +45,7 @@ function WebinarRegistrationContent({
           phone: f.phone,
           organization: f.organization,
           job_title: f.jobTitle,
+          industry: f.industry,
           timezone: f.timezone,
           attendance_mode: isHybrid ? (f.attendanceMode as "online" | "in_person" | undefined) : undefined,
           accessibility_requirements: f.accessibilityRequirements,
@@ -82,6 +83,7 @@ function WebinarRegistrationContent({
           <FormField  label="Organisation"                name="organization" type="text" placeholder="Your organisation" />
           <FormField  label="Job Title"                   name="jobTitle"     type="text" placeholder="Your job title" />
         </FormRow>
+        <FormSelect  label="Industry"                     name="industry" options={INDUSTRY_OPTS} placeholder="Select Industry" />
         {isHybrid && (
           <FormSelect label="How will you attend?" required name="attendanceMode" options={ATTENDANCE_MODE_OPTS} placeholder="Select an option" />
         )}

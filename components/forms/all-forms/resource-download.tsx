@@ -23,6 +23,7 @@ function ResourceDownloadContent({ onSuccess }: { onSuccess: () => void }) {
       await captureLead({
         full_name: f.full_name,
         email: f.email,
+        phone: f.phone,
         industry: f.industry,
         company_name: f.company_name,
         job_title: f.job_title,
@@ -52,6 +53,7 @@ function ResourceDownloadContent({ onSuccess }: { onSuccess: () => void }) {
       <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
         <FormField  label="Full Name"              required name="full_name"    type="text"  placeholder="Your surname first" />
         <FormField  label="Email"                  required name="email"        type="email" placeholder="Enter your active mail" />
+        <FormField  label="Phone Number"                    name="phone"        type="tel"   placeholder="Enter phone number" />
         <FormField  label="Company Name"                    name="company_name" type="text"  placeholder="Enter company name" />
         <FormField  label="Job Title"                       name="job_title"     type="text"  placeholder="Enter your job title" />
         <FormSelect label="Industry"               required name="industry"     options={INDUSTRY_OPTS}   placeholder="Select Industry" />

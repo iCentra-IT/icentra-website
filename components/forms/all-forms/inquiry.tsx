@@ -8,7 +8,7 @@ import { type SolutionInterest } from "@/lib/api/solutions";
 import { useSubmitPartnershipInquiry } from "@/lib/queries/partnerships";
 import { type PartnershipInterest } from "@/lib/api/partnerships";
 import { trackEvent } from "@/lib/analytics/track";
-import { ApplicationSuccess, errorText, formEntriesToObject } from "./shared";
+import { ApplicationSuccess, INDUSTRY_OPTS, errorText, formEntriesToObject } from "./shared";
 
 function InquiryFormContent({
   formTitle,
@@ -50,6 +50,8 @@ function InquiryFormContent({
       email: f.email,
       organization: f.organization,
       phone: f.phone,
+      job_title: f.jobTitle,
+      industry: f.industry,
       goals: f.message,
       marketing_consent: agreed,
       ...(turnstileToken && { "cf-turnstile-response": turnstileToken }),
@@ -79,7 +81,11 @@ function InquiryFormContent({
           <FormField label="Email" required name="email" type="email" placeholder="Enter your active mail" />
           <FormField label="Phone Number" name="phone" type="tel" placeholder="Enter phone number" />
         </FormRow>
-        <FormField label="Organization" name="organization" type="text" placeholder="Enter your organization" />
+        <FormRow>
+          <FormField label="Organization" name="organization" type="text" placeholder="Enter your organization" />
+          <FormField label="Job Title" name="jobTitle" type="text" placeholder="Enter your job title" />
+        </FormRow>
+        <FormSelect label="Industry" name="industry" options={INDUSTRY_OPTS} placeholder="Select Industry" />
         {interestOptions && interestOptions.length > 0 && (
           <FormSelect label={selectLabel ?? "Area of Interest"} name="interest" options={interestOptions} placeholder="Select an option" />
         )}

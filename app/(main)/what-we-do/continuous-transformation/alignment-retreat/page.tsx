@@ -146,11 +146,7 @@ export default function AlignmentRetreatPage() {
           1. HERO
       ══════════════════════════════════════ */}
       <PageHero
-        breadcrumb={[
-          { label: "Continuous Transformation", href: "/what-we-do/continuous-transformation" },
-          { label: "Alignment Retreat" },
-        ]}
-        eyebrow="Alignment Retreat · 4P Alignment Architecture™"
+        eyebrow="Alignment Retreat"
         headline={"Get Your Leadership Team Aligned,\nand Keep It That Way."}
         subtext="A facilitated retreat for CEOs and executive teams, from diagnosis to a 90-day drift check, built on the 4P Alignment Architecture™."
       >

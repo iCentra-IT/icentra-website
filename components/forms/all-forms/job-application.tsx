@@ -5,7 +5,7 @@ import { FormCard, FormField, FormFileUpload, FormModal, FormRow, FormSelect, Fo
 import TurnstileWidget, { type TurnstileWidgetHandle } from "../turnstile-widget";
 import { useApplyToJob } from "@/lib/queries/jobs";
 import { trackEvent } from "@/lib/analytics/track";
-import { ApplicationSuccess, REFERRAL_SOURCE_OPTS, errorText } from "./shared";
+import { ApplicationSuccess, INDUSTRY_OPTS, REFERRAL_SOURCE_OPTS, errorText } from "./shared";
 
 function JobApplicationContent({
   jobSlug,
@@ -72,6 +72,11 @@ function JobApplicationContent({
           <FormField label="Phone Number" required name="phone" type="tel" placeholder="Enter phone number" />
         </FormRow>
         <FormField label="Location" required name="location" type="text" placeholder="City, Country" />
+        <FormRow>
+          <FormField label="Current Employer" name="organization" type="text" placeholder="Optional" />
+          <FormField label="Current Job Title" name="job_title" type="text" placeholder="Optional" />
+        </FormRow>
+        <FormSelect label="Industry" name="industry" options={INDUSTRY_OPTS} placeholder="Select Industry" />
         <FormFileUpload label="Resume" required accept=".pdf,.doc,.docx" onFileChange={setResume} />
         <FormFileUpload label="Cover Letter" required accept=".pdf,.doc,.docx" onFileChange={setCoverLetter} />
         <FormField label="LinkedIn Profile" required name="linkedin_url" type="url" placeholder="https://linkedin.com/in/..." />

@@ -146,6 +146,8 @@ export interface EventRegistrationInput {
   phone?: string;
   organization?: string;
   job_title?: string;
+  industry?: string;
+  location?: string;
   timezone?: string;
   attendance_mode?: AttendanceMode;
   accessibility_requirements?: string;

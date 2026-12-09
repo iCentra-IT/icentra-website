@@ -5,7 +5,9 @@ export interface ContactInquiryInput {
   last_name?: string;
   email: string;
   organization?: string;
+  job_title?: string;
   industry?: string;
+  location?: string;
   phone?: string;
   subject?: string;
   message: string;

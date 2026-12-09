@@ -30,7 +30,9 @@ export function ContactInquiryForm() {
         first_name: f.firstName,
         last_name: f.lastName,
         email: f.email,
+        phone: f.phone,
         organization: f.organization,
+        job_title: f.jobTitle,
         industry: f.industry,
         subject: f.serviceInterest,
         message: f.message || "(No additional details provided.)",
@@ -80,7 +82,11 @@ export function ContactInquiryForm() {
         </FormRow>
         <FormRow>
           <FormField label="Email" required name="email" type="email" placeholder="Enter Email" />
+          <FormField label="Phone Number" name="phone" type="tel" placeholder="Enter phone number" />
+        </FormRow>
+        <FormRow>
           <FormField label="Organization" name="organization" type="text" placeholder="Enter your organization" />
+          <FormField label="Job Title" name="jobTitle" type="text" placeholder="Enter your job title" />
         </FormRow>
         <FormSelect label="Industry" required name="industry" options={INDUSTRY_OPTS} placeholder="Select Industry" />
         <FormSelect

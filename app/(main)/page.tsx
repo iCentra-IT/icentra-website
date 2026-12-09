@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import { NewsletterModal, ResourceDownloadModal } from "@/components/forms/all-forms";
+import {
+  NewsletterModal,
+  ResourceDownloadModal,
+} from "@/components/forms/all-forms";
 import HeroSlider from "@/components/sections/home/hero-slider";
 import TrustedPartners from "@/components/sections/home/partners";
 import StatsBar from "@/components/sections/home/stat";
@@ -7,7 +10,10 @@ import DiscoverBanner from "@/components/ui/banner";
 import TestimonialsCarousel from "@/components/ui/testimonials-carousel";
 import BlogCard from "@/components/ui/cards/blog-card";
 import SolutionCard from "@/components/ui/cards/solution-card";
-import { BlogCardCarousel, type BlogCarouselItem } from "@/components/ui/carousel/blog-card-carousel";
+import {
+  BlogCardCarousel,
+  type BlogCarouselItem,
+} from "@/components/ui/carousel/blog-card-carousel";
 import SectionHeading from "@/components/ui/section-heading";
 import { StaggerGroup, StaggerItem } from "@/components/ui/motion/reveal";
 import { solutionCards } from "@/lib/data";
@@ -48,7 +54,10 @@ type RawPost = {
   plainBody?: string;
 };
 
-function toCarouselItems(posts: RawPost[], hrefBase: string): BlogCarouselItem[] {
+function toCarouselItems(
+  posts: RawPost[],
+  hrefBase: string,
+): BlogCarouselItem[] {
   return posts.map((post) => ({
     slug: post.slug,
     title: post.title,
@@ -64,22 +73,42 @@ function toCarouselItems(posts: RawPost[], hrefBase: string): BlogCarouselItem[]
    PAGE
 ───────────────────────────────────────── */
 export default async function HomePage() {
-  const [{ data: insightPosts }, { data: caseStudyPosts }, { data: spotlightPosts }] =
-    await Promise.all([
-      sanityFetch({ query: POSTS_BY_CATEGORY_QUERY, params: { slug: "insights" } }),
-      sanityFetch({ query: POSTS_BY_CATEGORY_QUERY, params: { slug: "case-study" } }),
-      sanityFetch({ query: POSTS_BY_CATEGORY_QUERY, params: { slug: "spotlights" } }),
-    ]);
+  const [
+    { data: insightPosts },
+    { data: caseStudyPosts },
+    { data: spotlightPosts },
+  ] = await Promise.all([
+    sanityFetch({
+      query: POSTS_BY_CATEGORY_QUERY,
+      params: { slug: "insights" },
+    }),
+    sanityFetch({
+      query: POSTS_BY_CATEGORY_QUERY,
+      params: { slug: "case-study" },
+    }),
+    sanityFetch({
+      query: POSTS_BY_CATEGORY_QUERY,
+      params: { slug: "spotlights" },
+    }),
+  ]);
 
-  const insightItems = toCarouselItems(((insightPosts ?? []) as RawPost[]).slice(0, 4), "/news");
-  const caseStudyItems = toCarouselItems(((caseStudyPosts ?? []) as RawPost[]).slice(0, 4), "/industry/case-study");
-  const spotlightItems = ((spotlightPosts ?? []) as RawPost[]).slice(0, 4).map((post) => ({
-    slug: post.slug,
-    title: post.title,
-    imageUrl: postImageUrl(post.mainImage),
-    date: formatPostDate(post.publishedAt),
-    readTime: estimateReadTimeFromText(post.plainBody),
-  }));
+  const insightItems = toCarouselItems(
+    ((insightPosts ?? []) as RawPost[]).slice(0, 4),
+    "/news",
+  );
+  const caseStudyItems = toCarouselItems(
+    ((caseStudyPosts ?? []) as RawPost[]).slice(0, 4),
+    "/industry/case-study",
+  );
+  const spotlightItems = ((spotlightPosts ?? []) as RawPost[])
+    .slice(0, 4)
+    .map((post) => ({
+      slug: post.slug,
+      title: post.title,
+      imageUrl: postImageUrl(post.mainImage),
+      date: formatPostDate(post.publishedAt),
+      readTime: estimateReadTimeFromText(post.plainBody),
+    }));
 
   return (
     <main className="w-full overflow-x-hidden">
@@ -144,7 +173,10 @@ export default async function HomePage() {
       <DiscoverBanner
         headline={"Get Your Leadership Team Aligned"}
         subtext="Book an Alignment Retreat — a facilitated retreat for CEOs and executive teams, from diagnosis to a 90-day drift check, built on the 4P Alignment Architecture™."
-        primaryCta={{ label: "Book an Alignment Retreat", href: ALIGNMENT_RETREAT_PATH }}
+        primaryCta={{
+          label: "Book an Alignment Retreat",
+          href: ALIGNMENT_RETREAT_PATH,
+        }}
         image="/images/cont-trans/cont2.jpg"
         imageAlt="Executive leadership team in a facilitated alignment retreat session"
       />
@@ -162,28 +194,15 @@ export default async function HomePage() {
       />
 
       {/* ══════════════════════════════════════
-          6. DISCOVER iCENTRA — CTA BANNER
-      ══════════════════════════════════════ */}
-
-      <DiscoverBanner
-        headline={"Discover iCentra.\nExplore Our Expertise."}
-        subtext="Learn how we help organizations achieve measurable results through innovation and strategy."
-        primaryCta={{
-          label: "Download Brochure",
-          modal: <ResourceDownloadModal triggerLabel="Download Brochure" />,
-        }}
-        secondaryCta={{ label: "Explore Capabilities", href: "/what-we-do/solutions" }}
-        image="/images/banner/support.jpg"
-        imageAlt={"Banner Image"}
-      />
-
-      {/* ══════════════════════════════════════
           6b. iCENTRA LEARNING — CTA BANNER
       ══════════════════════════════════════ */}
       <DiscoverBanner
         headline={"Build Capability.\nAccelerate Performance."}
         subtext="Globally aligned certifications, executive programs, and workforce capability solutions designed to deliver measurable business outcomes."
-        primaryCta={{ label: "Explore iCentra Learning", href: "https://learning.icentra.com/" }}
+        primaryCta={{
+          label: "Explore iCentra Learning",
+          href: "https://learning.icentra.com/",
+        }}
         image="/images/banner/learning-talent.webp"
         imageAlt="iCentra Learning executive training session"
         imagePosition="left"
@@ -205,6 +224,25 @@ export default async function HomePage() {
 
         <TestimonialsCarousel testimonials={getAllTestimonials()} />
       </section>
+
+      {/* ══════════════════════════════════════
+          6. DISCOVER iCENTRA — CTA BANNER
+      ══════════════════════════════════════ */}
+
+      <DiscoverBanner
+        headline={"Discover iCentra.\nExplore Our Expertise."}
+        subtext="Learn how we help organizations achieve measurable results through innovation and strategy."
+        primaryCta={{
+          label: "Download Brochure",
+          modal: <ResourceDownloadModal triggerLabel="Download Brochure" />,
+        }}
+        secondaryCta={{
+          label: "Explore Capabilities",
+          href: "/what-we-do/solutions",
+        }}
+        image="/images/banner/support.jpg"
+        imageAlt={"Banner Image"}
+      />
 
       {/* ══════════════════════════════════════
           9. STAY UPDATED — SPOTLIGHTS — BlogCard

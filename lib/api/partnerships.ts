@@ -8,6 +8,8 @@ export interface PartnershipInquiryInput {
   email: string;
   phone?: string;
   organization?: string;
+  job_title?: string;
+  industry?: string;
   interest?: PartnershipInterest | "";
   goals?: string;
   marketing_consent?: boolean;

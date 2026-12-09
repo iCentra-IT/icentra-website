@@ -41,6 +41,7 @@ export function GeneralContactFormA() {
         last_name: f.lastName,
         email: f.email,
         organization: f.companyName,
+        job_title: f.jobTitle,
         industry: f.industry,
         phone: f.phone,
         message,
@@ -75,7 +76,10 @@ export function GeneralContactFormA() {
           <FormField label="Email" required name="email" type="email" placeholder="Enter your active mail" />
           <FormField label="Phone Number" name="phone" type="tel" placeholder="Enter phone number" />
         </FormRow>
-        <FormField label="Company Name" name="companyName" type="text" placeholder="Name" />
+        <FormRow>
+          <FormField label="Company Name" name="companyName" type="text" placeholder="Name" />
+          <FormField label="Job Title" name="jobTitle" type="text" placeholder="Enter your job title" />
+        </FormRow>
         <FormSelect label="Industry" name="industry" options={INDUSTRY_OPTS} placeholder="Select Industry" />
         <FormRow>
           <FormSelect label="Company Size" name="companySize" options={COMPANY_SIZE_OPTS} placeholder="Select Size" />
@@ -124,6 +128,8 @@ export function GeneralContactFormB() {
         last_name: f.lastName,
         email: f.email,
         organization: f.companyName,
+        phone: f.phone,
+        industry: f.industry,
         subject: f.subject,
         message,
         marketing_consent: agreed,
@@ -152,7 +158,9 @@ export function GeneralContactFormB() {
         <FormField   label="First Name"              required name="firstName"    type="text"  placeholder="Enter first name" />
         <FormField   label="Last Name"                         name="lastName"     type="text"  placeholder="Enter last name" />
         <FormField   label="Email"                   required name="email"        type="email" placeholder="Enter your active mail" />
+        <FormField   label="Phone Number"                      name="phone"        type="tel"   placeholder="Enter phone number" />
         <FormField   label="Company Name"                     name="companyName"  type="text"  placeholder="Name" />
+        <FormSelect  label="Industry"                         name="industry"     options={INDUSTRY_OPTS}       placeholder="Select Industry" />
         <FormSelect  label="Subject"                          name="subject"      options={SUBJECT_OPTS}        placeholder="Select Subject" />
         <FormTextarea label="Motivation"                      name="motivation"   rows={5}     placeholder="Type here..." />
         <FormSelect  label="Preferred Contact Method"         name="contactMethod" options={CONTACT_METHOD_OPTS} placeholder="Select Method" />

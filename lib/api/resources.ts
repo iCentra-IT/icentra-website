@@ -4,6 +4,7 @@ export interface ResourceDownloadInput {
   full_name: string;
   email: string;
   industry: string;
+  phone?: string;
   company_name?: string;
   job_title?: string;
   how_heard?: string;

@@ -12,6 +12,8 @@ export interface SolutionInquiryInput {
   email: string;
   phone?: string;
   organization?: string;
+  job_title?: string;
+  industry?: string;
   interest?: SolutionInterest | "";
   goals?: string;
   marketing_consent?: boolean;
