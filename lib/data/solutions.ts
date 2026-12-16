@@ -635,7 +635,7 @@ export const solutionCategories: SolutionCategory[] = [
     subcategories: [
       {
         slug: "workforce-capability-partnerships",
-        title: "Workforce Capability Partnerships",
+        title: "Workforce Capability Partnership",
         tagline: "Build the Workforce That Sustains Transformation.",
         subtext:
           "Strengthening organizational performance through structured capability development and continuous learning systems.",
@@ -645,7 +645,7 @@ export const solutionCategories: SolutionCategory[] = [
         heroCtaLine: "Enable Continuous Workforce Transformation",
         overview: [
           "Organizations today require more than occasional training programs to remain competitive. Sustained performance depends on the ability to continuously develop workforce capability, strengthen leadership capacity, and align learning initiatives with strategic business objectives.",
-          "At iCentra, our Workforce Capability Partnerships are designed to help organizations build future-ready workforce systems that support transformation, improve execution capability, and drive measurable business impact.",
+          "At iCentra, our Workforce Capability Partnership is designed to help organizations build future-ready workforce systems that support transformation, improve execution capability, and drive measurable business impact.",
         ],
         servicesIntro:
           "We partner with organizations to design and implement long-term capability development systems tailored to their operational priorities and transformation goals. Our Workforce Capability Partnership Solutions Include:",

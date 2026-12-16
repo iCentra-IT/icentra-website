@@ -162,7 +162,7 @@ export const partnerships: Partnership[] = [
     integratedLine: "The people ready to execute and adopt",
 
     heroParagraph:
-      "Transformation initiatives don't fail because of strategy, they fail because the workforce isn't ready. Workforce Capability Partnerships aligns capability building directly to your transformation priorities, from a capability assessment through certification pathways to a measurable capability scorecard.",
+      "Transformation initiatives don't fail because of strategy, they fail because the workforce isn't ready. Workforce Capability Partnership aligns capability building directly to your transformation priorities, from a capability assessment through certification pathways to a measurable capability scorecard.",
     heroCtaLabel: "Build Your Capability Roadmap",
     typicalBuyer: "CHRO / CLO",
     whoFor: [
