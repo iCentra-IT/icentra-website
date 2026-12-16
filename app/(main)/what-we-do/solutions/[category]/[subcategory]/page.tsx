@@ -17,7 +17,10 @@ import {
   DEFAULT_CTA_LABEL,
   getSolutionSubcategory,
   solutionCategories,
+  SOLUTION_INTEREST_MAP,
 } from "@/lib/data/solutions";
+import { CALENDLY_URL } from "@/lib/constants";
+import { InquiryModal } from "@/components/forms/all-forms";
 import { sanityFetch } from "@/sanity/lib/live";
 import { postImageUrl } from "@/sanity/lib/image";
 import {
@@ -129,12 +132,16 @@ export default async function SolutionSubcategoryPage({ params }: PageProps) {
             <span className="text-white text-base lg:text-lg font-semibold">
               {sub.heroCtaLine}
             </span>
-            <Link
-              href="/contact"
-              className="inline-flex items-center px-6 py-3 rounded-full bg-[#0066FF] text-white text-sm font-semibold hover:bg-light-blue hover:text-[#1A274F] transition-colors"
-            >
-              {sub.heroCtaLabel ?? DEFAULT_CTA_LABEL}
-            </Link>
+            <InquiryModal
+              formTitle={`Start Your ${sub.title} Journey`}
+              inquiryType="solutions"
+              contextLabel={`${sub.title} Hero`}
+              defaultInterest={SOLUTION_INTEREST_MAP[category.slug]}
+              messageLabel="Tell us about your goals"
+              messagePlaceholder="What challenge are you looking to solve?"
+              triggerLabel={sub.heroCtaLabel ?? DEFAULT_CTA_LABEL}
+              triggerClassName="inline-flex items-center px-6 py-3 rounded-full bg-[#0066FF] text-white text-sm font-semibold hover:bg-light-blue hover:text-[#1A274F] transition-colors"
+            />
           </div>
         </div>
       </PageHero>
@@ -197,8 +204,19 @@ export default async function SolutionSubcategoryPage({ params }: PageProps) {
       ══════════════════════════════════════ */}
       <DottedCtaBanner
         title={sub.midCtaLine}
-        ctaLabel={sub.midCtaLabel ?? DEFAULT_CTA_LABEL}
         extraLinks={sub.trainingLinks}
+        primaryAction={
+          <InquiryModal
+            formTitle={`Start Your ${sub.title} Journey`}
+            inquiryType="solutions"
+            contextLabel={`${sub.title} Mid CTA`}
+            defaultInterest={SOLUTION_INTEREST_MAP[category.slug]}
+            messageLabel="Tell us about your goals"
+            messagePlaceholder="What challenge are you looking to solve?"
+            triggerLabel={sub.midCtaLabel ?? DEFAULT_CTA_LABEL}
+            triggerClassName="inline-flex items-center px-8 py-3.5 rounded-full bg-[#0066FF] text-white text-sm font-semibold hover:bg-light-blue hover:text-[#1A274F] transition-colors"
+          />
+        }
       />
 
       {/* ══════════════════════════════════════
@@ -235,8 +253,21 @@ export default async function SolutionSubcategoryPage({ params }: PageProps) {
       ══════════════════════════════════════ */}
       <DottedCtaBanner
         title={sub.closingCtaLine}
-        ctaLabel={sub.closingCtaLabel ?? DEFAULT_CTA_LABEL}
+        ctaLabel="Book a Discovery Call"
+        ctaHref={CALENDLY_URL}
         bgClassName="bg-[#25429A]"
+        secondaryAction={
+          <InquiryModal
+            formTitle={`Start Your ${sub.title} Journey`}
+            inquiryType="solutions"
+            contextLabel={`${sub.title} Closing CTA`}
+            defaultInterest={SOLUTION_INTEREST_MAP[category.slug]}
+            messageLabel="Tell us about your goals"
+            messagePlaceholder="What challenge are you looking to solve?"
+            triggerLabel={sub.closingCtaLabel ?? DEFAULT_CTA_LABEL}
+            triggerClassName="inline-flex items-center px-8 py-3.5 rounded-full border border-white/40 text-white text-sm font-semibold hover:bg-white hover:text-[#1A274F] transition-colors"
+          />
+        }
       />
       {sub.closingNote && (
         <p className="text-[#9CA3AF] text-xs leading-relaxed text-center max-w-[760px] mx-auto px-6 py-6">

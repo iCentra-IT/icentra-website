@@ -13,6 +13,7 @@ import { Reveal } from "@/components/ui/motion/reveal";
 import { pageMetadata } from "@/lib/seo";
 import { partnerships, getPartnershipBySlug, PARTNERSHIP_INTEREST_MAP, DISCOVERY_EMAIL } from "@/lib/data/partnerships";
 import { InquiryModal } from "@/components/forms/all-forms";
+import { CALENDLY_URL } from "@/lib/constants";
 
 interface PageProps {
   params: Promise<{ category: string }>;
@@ -165,9 +166,21 @@ export default async function PartnershipDetailPage({ params }: PageProps) {
       <DottedCtaBanner
         title={partnership.heroCtaLabel}
         subtext={`Next step: reach out and we'll help you scope the right ${partnership.name} engagement tier for your organization.`}
-        ctaLabel="Get in Touch"
-        ctaHref="/contact"
+        ctaLabel="Book a Discovery Call"
+        ctaHref={CALENDLY_URL}
         bgClassName="bg-[#25429A]"
+        secondaryAction={
+          <InquiryModal
+            formTitle={partnership.heroCtaLabel}
+            inquiryType="partnerships"
+            contextLabel={`${partnership.name} Closing CTA`}
+            defaultInterest={PARTNERSHIP_INTEREST_MAP[partnership.slug]}
+            messageLabel="Tell us about your goals"
+            messagePlaceholder={`What would you like the ${partnership.name} engagement to address?`}
+            triggerLabel="Enquire Instead"
+            triggerClassName="inline-flex items-center px-8 py-3.5 rounded-full border border-white/40 text-white text-sm font-semibold hover:bg-white hover:text-[#1A274F] transition-colors"
+          />
+        }
         extraLinks={[{ label: "Email Us Directly", href: `mailto:${DISCOVERY_EMAIL}` }]}
       />
 

@@ -106,6 +106,16 @@ export interface SolutionCategory {
 
 const DEFAULT_CTA_LABEL = "Schedule a Consultation";
 
+/** Maps each solution category's slug to the `interest` enum value the
+ * /api/v1/solutions/inquiries/ endpoint expects — single source of truth
+ * for pre-tagging the Solutions Inquiry form from any category/subcategory page. */
+export const SOLUTION_INTEREST_MAP: Record<string, string> = {
+  "enterprise-transformation": "enterprise_transformation",
+  "cybersecurity-and-grc": "cybersecurity_grc",
+  "strategy-execution": "strategy_execution",
+  "learning-and-talent": "learning_talent",
+};
+
 export const solutionCategories: SolutionCategory[] = [
   /* ═══════════════════════════════════════════════════════
      ENTERPRISE TRANSFORMATION

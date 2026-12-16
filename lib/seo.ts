@@ -80,7 +80,7 @@ export function organizationJsonLd() {
     sameAs: [
       "https://www.linkedin.com/company/icentraglobal/",
       "https://x.com/iCentra",
-      "https://www.facebook.com/share/1JLQwgXbxN/?mibextid=wwXIfr",
+      "https://www.facebook.com/iCentra",
       "https://www.instagram.com/icentra",
       "https://www.youtube.com/@icentra",
     ],

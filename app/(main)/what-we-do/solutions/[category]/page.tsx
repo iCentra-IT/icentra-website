@@ -6,8 +6,9 @@ import HowWeDoIt from "@/components/sections/solutions/how-we-do-it";
 import DottedCtaBanner from "@/components/ui/dotted-cta-banner";
 import { Reveal } from "@/components/ui/motion/reveal";
 import { pageMetadata } from "@/lib/seo";
-import { getSolutionCategoryBySlug, solutionCategories } from "@/lib/data/solutions";
-import { ALIGNMENT_RETREAT_PATH } from "@/lib/constants";
+import { getSolutionCategoryBySlug, solutionCategories, SOLUTION_INTEREST_MAP } from "@/lib/data/solutions";
+import { ALIGNMENT_RETREAT_PATH, CALENDLY_URL } from "@/lib/constants";
+import { InquiryModal } from "@/components/forms/all-forms";
 
 interface PageProps {
   params: Promise<{ category: string }>;
@@ -108,6 +109,21 @@ export default async function SolutionCategoryPage({ params }: PageProps) {
       <DottedCtaBanner
         title={category.ctaTitle}
         subtext={category.ctaSubtext}
+        ctaLabel="Book a Discovery Call"
+        ctaHref={CALENDLY_URL}
+        bgClassName="bg-[#25429A]"
+        secondaryAction={
+          <InquiryModal
+            formTitle={`Start Your ${category.title} Journey`}
+            inquiryType="solutions"
+            contextLabel={`${category.title} Closing CTA`}
+            defaultInterest={SOLUTION_INTEREST_MAP[category.slug]}
+            messageLabel="Tell us about your goals"
+            messagePlaceholder="What challenge are you looking to solve?"
+            triggerLabel="Enquire Instead"
+            triggerClassName="inline-flex items-center px-8 py-3.5 rounded-full border border-white/40 text-white text-sm font-semibold hover:bg-white hover:text-[#1A274F] transition-colors"
+          />
+        }
       />
 
     </main>

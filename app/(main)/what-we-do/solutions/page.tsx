@@ -8,7 +8,7 @@ import { StaggerGroup, StaggerItem } from "@/components/ui/motion/reveal";
 import HeroVideo from "@/components/sections/home/hero-video";
 import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
-import { solutionCategories, getAllTestimonials, getAllCaseStudies } from "@/lib/data/solutions";
+import { solutionCategories, getAllTestimonials, getAllCaseStudies, SOLUTION_INTEREST_MAP } from "@/lib/data/solutions";
 import { InquiryModal, ConsultationRequestModal } from "@/components/forms/all-forms";
 
 export const metadata: Metadata = pageMetadata({
@@ -22,14 +22,6 @@ export const metadata: Metadata = pageMetadata({
 /* ─────────────────────────────────────────
    DATA
 ───────────────────────────────────────── */
-// Maps each solution category's slug to the `interest` enum value the
-// /api/v1/solutions/inquiries/ endpoint expects.
-const SOLUTION_INTEREST_MAP: Record<string, string> = {
-  "enterprise-transformation": "enterprise_transformation",
-  "cybersecurity-and-grc": "cybersecurity_grc",
-  "strategy-execution": "strategy_execution",
-  "learning-and-talent": "learning_talent",
-};
 const solutionInterestOptions = solutionCategories.map((c) => ({
   label: c.title,
   value: SOLUTION_INTEREST_MAP[c.slug] ?? "",
