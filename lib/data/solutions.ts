@@ -29,6 +29,8 @@ export interface SolutionCaseStudy {
   challenge: string;
   solution: string;
   result: string[];
+  /** Slug of the matching /industry/case-study/[slug] detail page in Sanity, when one exists. */
+  caseStudySlug?: string;
 }
 
 export interface SolutionLink {
@@ -280,6 +282,7 @@ export const solutionCategories: SolutionCategory[] = [
             "Establishment of cross-functional agile teams delivering iterative value",
             "Improved team morale and adoption of a culture of continuous improvement",
           ],
+          caseStudySlug: "driving-agile-transformation-at-nnpc-limited-it-division",
         },
       },
     ],
@@ -590,6 +593,7 @@ export const solutionCategories: SolutionCategory[] = [
             "Increased visibility through real-time reporting tools",
             "Built internal capacity with certified project leaders",
           ],
+          caseStudySlug: "transforming-project-management-at-the-central-bank-of-nigeria",
         },
       },
       {

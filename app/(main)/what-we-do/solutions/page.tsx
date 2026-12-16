@@ -362,7 +362,11 @@ export default function OurSolutionsPage() {
                   </ul>
                 </div>
                 <Link
-                  href={`/what-we-do/solutions/${category.slug}/${sub.slug}`}
+                  href={
+                    sub.caseStudy!.caseStudySlug
+                      ? `/industry/case-study/${sub.caseStudy!.caseStudySlug}`
+                      : `/what-we-do/solutions/${category.slug}/${sub.slug}`
+                  }
                   className="inline-flex items-center gap-1.5 text-[#0066FF] text-sm font-semibold hover:gap-2.5 transition-all w-fit mt-1"
                 >
                   Read the full story

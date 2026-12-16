@@ -342,7 +342,11 @@ export default async function SolutionSubcategoryPage({ params }: PageProps) {
               </div>
               <div>
                 <Link
-                  href="/industry#case-studies"
+                  href={
+                    sub.caseStudy.caseStudySlug
+                      ? `/industry/case-study/${sub.caseStudy.caseStudySlug}`
+                      : "/industry#case-studies"
+                  }
                   className="inline-flex items-center px-6 py-2.5 rounded-full bg-[#0066FF] text-white text-sm font-semibold hover:bg-[#25429A] transition-colors"
                 >
                   Read More
